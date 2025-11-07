@@ -1,14 +1,21 @@
 package com.hackerrank.productapi.application.service;
 
+import com.hackerrank.productapi.adapter.out.persistence.exception.PersistenceException;
 import com.hackerrank.productapi.application.port.in.CreateProductCommand;
 import com.hackerrank.productapi.application.port.in.CreateProductUseCase;
+import com.hackerrank.productapi.application.port.in.exception.ApplicationException;
 import com.hackerrank.productapi.application.port.out.ProductRepository;
-import com.hackerrank.productapi.domain.exception.DomainValidationException;
+import com.hackerrank.productapi.application.validation.Validator;
+import com.hackerrank.productapi.domain.exception.DomainException;
 import com.hackerrank.productapi.domain.model.Product;
-import com.hackerrank.productapi.domain.validation.Validator;
+import javafx.util.converter.BigDecimalStringConverter;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+
+import static com.hackerrank.productapi.application.port.in.exception.ApplicationExceptionCode.PERSISTENCE_ERROR;
+import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.PRODUCT_CREATION_ERROR;
 
 public class CreateProductUseCaseImpl implements CreateProductUseCase {
 
@@ -23,23 +30,32 @@ public class CreateProductUseCaseImpl implements CreateProductUseCase {
 
     @Override
     public String createProduct(CreateProductCommand command) {
-        List<String> errors = validators.stream()
-                .flatMap(v -> v.validate(command).stream())
+        List<ApplicationException> violations = validators.stream()
+                .map(v -> v.checkViolations(command))
+                .filter(Objects::nonNull)
                 .toList();
 
-        if (!errors.isEmpty()) {
-            throw new DomainValidationException(errors);
+        if (!violations.isEmpty()) {
+            throw new ApplicationException(PRODUCT_CREATION_ERROR, violations);
         }
-        Product newProduct = Product.createWithoutId(
-                command.getName(),
-                command.getDescription(),
-                command.getPrice(),
-                command.getImageUrl(),
-                command.getRating(),
-                command.getSpecifications()
-        );
-        UUID newProductId = this.productRepository.save(newProduct);
+        try {
+            Product newProduct = Product.createWithoutId(
+                    command.getName(),
+                    command.getDescription(),
+                    new BigDecimalStringConverter().fromString(command.getPrice()),
+                    command.getImageUrl(),
+                    Float.parseFloat(command.getRating()),
+                    command.getSpecifications()
+            );
+            UUID newProductId = this.productRepository.save(newProduct);
 
-        return newProductId.toString();
+
+            return newProductId.toString();
+        } catch (DomainException e) {
+            throw new ApplicationException(e.getMessage(), e.getErrors());
+        } catch (PersistenceException e) {
+            throw new ApplicationException(PERSISTENCE_ERROR, List.of(e));
+        }
+
     }
 }

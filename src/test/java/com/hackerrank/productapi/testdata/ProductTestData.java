@@ -13,25 +13,25 @@ public class ProductTestData {
     // Product 001 - Valid Product
     public static final String PRODUCT_NAME_1 = "Smartphone Samsung Galaxy S23";
     public static final String PRODUCT_DESCRIPTION_1 = "Smartphone premium with 256GB storage and 5G technology";
-    public static final BigDecimal PRODUCT_PRICE_1 = new BigDecimal("4999.99");
+    public static final String PRODUCT_PRICE_1 = "4999.99";
     public static final String PRODUCT_IMAGE_URL_1 = "https://example.com/images/galaxy-s23.jpg";
-    public static final float PRODUCT_RATING_1 = 4.5f;
+    public static final String PRODUCT_RATING_1 = "4.5";
     public static final Map<String, String> PRODUCT_001_SPECIFICATIONS = createDefaultSpecifications();
 
     // Product 002 - Mouse (Simple product with minimal specifications)
     public static final String PRODUCT_NAME_2 = "Wireless Mouse Logitech";
     public static final String PRODUCT_DESCRIPTION_2 = "Ergonomic wireless mouse with precision tracking";
-    public static final BigDecimal PRODUCT_PRICE_2 = new BigDecimal("129.90");
+    public static final String PRODUCT_PRICE_2 = "129.90";
     public static final String PRODUCT_IMAGE_URL_2 = "https://example.com/images/logitech-mouse.jpg";
-    public static final float PRODUCT_RATING_2 = 4.3f;
+    public static final String PRODUCT_RATING_2 = "4.3";
 
     // Common test values
-    public static final BigDecimal NEGATIVE_PRICE = new BigDecimal("-10.00");
-    public static final BigDecimal ZERO_PRICE = BigDecimal.ZERO;
-    public static final float RATING_ABOVE_LIMIT = 5.5f;
-    public static final float RATING_AT_LIMIT = 5.0f;
-    public static final float NEGATIVE_RATING = -1.0f;
-    public static final float ZERO_RATING = 0.0f;
+    public static final String NEGATIVE_PRICE = "-10.00";
+    public static final String ZERO_PRICE = "0";
+    public static final String RATING_ABOVE_LIMIT = "5.5";
+    public static final String RATING_AT_LIMIT = "5.0";
+    public static final String NEGATIVE_RATING = "-1.0";
+    public static final String ZERO_RATING = "0.0";
     public static final String BLANK_STRING = "   ";
     public static final String EMPTY_STRING = "";
 
@@ -40,11 +40,11 @@ public class ProductTestData {
     public static final String PRODUCT_DESCRIPTION_WITH_COMMAS = "Description with, multiple, commas, everywhere";
     public static final String PRODUCT_NAME_WITH_SPECIAL_CHARS = "Product with \"quotes\" and special chars: @#$%";
 
-    public static final BigDecimal EXPENSIVE_PRICE = new BigDecimal("99999.99");
-    public static final BigDecimal CHEAP_PRICE = new BigDecimal("25.00");
+    public static final String EXPENSIVE_PRICE = "99999.99";
+    public static final String CHEAP_PRICE = "25.00";
 
-    public static final float MAX_RATING = 5.0f;
-    public static final float MID_RATING = 3.5f;
+    public static final String MAX_RATING = "5.0";
+    public static final String MID_RATING = "3.5";
 
     // Specification keys and values
     public static final String SPEC_KEY_BRAND = "brand";
@@ -67,12 +67,12 @@ public class ProductTestData {
 
 
 
-    private static Map<String, String> createDefaultSpecifications() {
+    public static Map<String, String> createDefaultSpecifications() {
         Map<String, String> specs = new HashMap<>();
         specs.put(SPEC_KEY_BRAND, SPEC_VALUE_SAMSUNG);
         specs.put(SPEC_KEY_COLOR, SPEC_VALUE_BLACK);
-        specs.put("storage", "256GB");
-        specs.put("ram", "8GB");
+        specs.put(SPEC_KEY_STORAGE, SPEC_VALUE_512GB);
+        specs.put(SPEC_KEY_RAM, SPEC_VALUE_16GB);
         return specs;
     }
 
@@ -98,9 +98,9 @@ public class ProductTestData {
         return Product.createWithoutId(
                 PRODUCT_NAME_1,
                 PRODUCT_DESCRIPTION_1,
-                PRODUCT_PRICE_1,
+                new BigDecimal(PRODUCT_PRICE_1),
                 PRODUCT_IMAGE_URL_1,
-                PRODUCT_RATING_1,
+                Float.parseFloat(PRODUCT_RATING_1),
                 createLaptopSpecifications()
         );
     }
@@ -113,9 +113,9 @@ public class ProductTestData {
                 id,
                 PRODUCT_NAME_1,
                 PRODUCT_DESCRIPTION_1,
-                PRODUCT_PRICE_1,
+                new BigDecimal(PRODUCT_PRICE_1),
                 PRODUCT_IMAGE_URL_1,
-                PRODUCT_RATING_1,
+                Float.parseFloat(PRODUCT_RATING_1),
                 createLaptopSpecifications()
         );
     }
@@ -127,9 +127,9 @@ public class ProductTestData {
         return Product.createWithoutId(
                 PRODUCT_NAME_2,
                 PRODUCT_DESCRIPTION_2,
-                PRODUCT_PRICE_2,
+                new BigDecimal(PRODUCT_PRICE_2),
                 PRODUCT_IMAGE_URL_2,
-                PRODUCT_RATING_2,
+                Float.parseFloat(PRODUCT_RATING_2),
                 createMouseSpecifications()
         );
     }
@@ -143,7 +143,7 @@ public class ProductTestData {
                 "Simple Description",
                 new BigDecimal("50.00"),
                 null,
-                MID_RATING,
+                Float.parseFloat(MID_RATING),
                 null
         );
     }
@@ -155,9 +155,9 @@ public class ProductTestData {
         return Product.createWithoutId(
                 PRODUCT_NAME_2,
                 "No specifications",
-                CHEAP_PRICE,
+                new BigDecimal(CHEAP_PRICE),
                 PRODUCT_IMAGE_URL_2,
-                MID_RATING,
+                Float.parseFloat(MID_RATING),
                 new HashMap<>()
         );
     }
@@ -202,7 +202,7 @@ public class ProductTestData {
                 "No ratings yet",
                 new BigDecimal("75.00"),
                 "http://example.com/new.jpg",
-                ZERO_RATING,
+                Float.parseFloat(ZERO_RATING),
                 new HashMap<>()
         );
     }
@@ -216,7 +216,7 @@ public class ProductTestData {
                 "Perfect rating",
                 new BigDecimal("999.99"),
                 "http://example.com/excellent.jpg",
-                MAX_RATING,
+                Float.parseFloat(MAX_RATING),
                 new HashMap<>()
         );
     }
@@ -228,7 +228,7 @@ public class ProductTestData {
         return Product.createWithoutId(
                 "Premium Workstation",
                 "Top-tier professional workstation",
-                EXPENSIVE_PRICE,
+                new BigDecimal(EXPENSIVE_PRICE),
                 "http://example.com/expensive.jpg",
                 4.9f,
                 createLaptopSpecifications()

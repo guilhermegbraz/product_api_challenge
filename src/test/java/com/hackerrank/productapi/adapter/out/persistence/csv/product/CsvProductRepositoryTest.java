@@ -1,6 +1,8 @@
 package com.hackerrank.productapi.adapter.out.persistence.csv.product;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hackerrank.productapi.domain.model.Product;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -84,16 +86,19 @@ class CsvProductRepositoryTest {
 
     @Test
     @DisplayName("Should deserialize CSV line to Product")
+    @SneakyThrows
     void shouldDeserializeCsvLineToProduct() {
         // Arrange
+        ObjectMapper objectMapper = new ObjectMapper();
         UUID productId = UUID.randomUUID();
-        String csvLine = String.format("%s,%s,%s,%s,%s,%s,{}",
+        String csvLine = String.format("%s,%s,%s,%s,%s,%s,\"%s\"",
                 productId,
                 PRODUCT_NAME_2,
                 PRODUCT_DESCRIPTION_2,
                 PRODUCT_PRICE_2,
                 PRODUCT_IMAGE_URL_2,
-                PRODUCT_RATING_2
+                PRODUCT_RATING_2,
+                objectMapper.writeValueAsString(createDefaultSpecifications())
         );
         String[] headers = {"id", "name", "description", "price", "imageUrl", "rating", "specifications"};
 
@@ -105,9 +110,10 @@ class CsvProductRepositoryTest {
         assertEquals(productId, product.getId());
         assertEquals(PRODUCT_NAME_2, product.getName());
         assertEquals(PRODUCT_DESCRIPTION_2, product.getDescription());
-        assertEquals(PRODUCT_PRICE_2, product.getPrice());
+        assertEquals(PRODUCT_PRICE_2, product.getPrice().toString());
         assertEquals(PRODUCT_IMAGE_URL_2, product.getImageUrl());
-        assertEquals(PRODUCT_RATING_2, product.getRating());
+        assertEquals(PRODUCT_RATING_2, product.getRating().toString());
+        assertEquals(createDefaultSpecifications(), product.getSpecifications());
     }
 
     @Test

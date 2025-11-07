@@ -1,13 +1,12 @@
 package com.hackerrank.productapi.application.service.unitytests;
 
 import com.hackerrank.productapi.application.port.in.CreateProductCommand;
+import com.hackerrank.productapi.application.port.in.exception.ApplicationException;
 import com.hackerrank.productapi.application.port.out.ProductRepository;
 import com.hackerrank.productapi.application.service.CreateProductUseCaseImpl;
-import com.hackerrank.productapi.domain.exception.DomainValidationException;
 import com.hackerrank.productapi.domain.model.Product;
-import com.hackerrank.productapi.domain.validation.product.NonNegativeValuesValidator;
-import com.hackerrank.productapi.domain.validation.product.RatingLimitValidator;
-import com.hackerrank.productapi.domain.validation.product.RequiredFieldsValidator;
+import com.hackerrank.productapi.application.validation.product.BigDecimalParseValidator;
+import com.hackerrank.productapi.application.validation.product.RatingParseValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,6 +15,7 @@ import org.mockito.ArgumentCaptor;
 import java.util.List;
 import java.util.UUID;
 
+import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.*;
 import static com.hackerrank.productapi.testdata.ProductTestData.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -32,9 +32,8 @@ class CreateProductUseCaseImplTest {
         createProductUseCase = new CreateProductUseCaseImpl(
                 productRepository,
                 List.of(
-                        new RequiredFieldsValidator(),
-                        new RatingLimitValidator(),
-                        new NonNegativeValuesValidator()
+                        new RatingParseValidator(),
+                        new BigDecimalParseValidator()
                 )
         );
     }
@@ -61,9 +60,9 @@ class CreateProductUseCaseImplTest {
         Product savedProduct = productCaptor.getValue();
         assertEquals(PRODUCT_NAME_1, savedProduct.getName());
         assertEquals(PRODUCT_DESCRIPTION_1, savedProduct.getDescription());
-        assertEquals(PRODUCT_PRICE_1, savedProduct.getPrice());
+        assertEquals(PRODUCT_PRICE_1, savedProduct.getPrice().toString());
         assertEquals(PRODUCT_IMAGE_URL_1, savedProduct.getImageUrl());
-        assertEquals(PRODUCT_RATING_1, savedProduct.getRating());
+        assertEquals(PRODUCT_RATING_1, savedProduct.getRating().toString());
     }
 
     @Test
@@ -75,12 +74,12 @@ class CreateProductUseCaseImplTest {
                 .build();
 
         // Act & Assert
-        DomainValidationException exception = assertThrows(
-                DomainValidationException.class,
+        ApplicationException exception = assertThrows(
+                ApplicationException.class,
                 () -> createProductUseCase.createProduct(command)
         );
 
-        assertTrue(exception.getErrors().contains("Product name is required"));
+        assertTrue(exception.getErrors().stream().map(Throwable::getMessage).toList().contains(PRODUCT_NAME_REQUIRED));
         verify(productRepository, never()).save(any(Product.class));
     }
 
@@ -93,12 +92,12 @@ class CreateProductUseCaseImplTest {
                 .build();
 
         // Act & Assert
-        DomainValidationException exception = assertThrows(
-                DomainValidationException.class,
+        ApplicationException exception = assertThrows(
+                ApplicationException.class,
                 () -> createProductUseCase.createProduct(command)
         );
 
-        assertTrue(exception.getErrors().contains("Product name is required"));
+        assertTrue(exception.getErrors().stream().map(Throwable::getMessage).toList().contains(PRODUCT_NAME_REQUIRED));
         verify(productRepository, never()).save(any(Product.class));
     }
 
@@ -111,12 +110,12 @@ class CreateProductUseCaseImplTest {
                 .build();
 
         // Act & Assert
-        DomainValidationException exception = assertThrows(
-                DomainValidationException.class,
+        ApplicationException exception = assertThrows(
+                ApplicationException.class,
                 () -> createProductUseCase.createProduct(command)
         );
 
-        assertTrue(exception.getErrors().contains("Product description is required"));
+        assertTrue(exception.getErrors().stream().map(Throwable::getMessage).toList().contains(PRODUCT_DESCRIPTION_REQUIRED));
         verify(productRepository, never()).save(any(Product.class));
     }
 
@@ -129,12 +128,12 @@ class CreateProductUseCaseImplTest {
                 .build();
 
         // Act & Assert
-        DomainValidationException exception = assertThrows(
-                DomainValidationException.class,
+        ApplicationException exception = assertThrows(
+                ApplicationException.class,
                 () -> createProductUseCase.createProduct(command)
         );
 
-        assertTrue(exception.getErrors().contains("Product description is required"));
+        assertTrue(exception.getErrors().stream().map(Throwable::getMessage).toList().contains(PRODUCT_DESCRIPTION_REQUIRED));
         verify(productRepository, never()).save(any(Product.class));
     }
 
@@ -147,12 +146,12 @@ class CreateProductUseCaseImplTest {
                 .build();
 
         // Act & Assert
-        DomainValidationException exception = assertThrows(
-                DomainValidationException.class,
+        ApplicationException exception = assertThrows(
+                ApplicationException.class,
                 () -> createProductUseCase.createProduct(command)
         );
 
-        assertTrue(exception.getErrors().contains("Product price is required"));
+        assertTrue(exception.getErrors().stream().map(Throwable::getMessage).toList().contains(PRODUCT_PRICE_REQUIRED));
         verify(productRepository, never()).save(any(Product.class));
     }
 
@@ -165,12 +164,12 @@ class CreateProductUseCaseImplTest {
                 .build();
 
         // Act & Assert
-        DomainValidationException exception = assertThrows(
-                DomainValidationException.class,
+        ApplicationException exception = assertThrows(
+                ApplicationException.class,
                 () -> createProductUseCase.createProduct(command)
         );
 
-        assertTrue(exception.getErrors().contains("Rating must be between 0.0 and 5.0"));
+        assertTrue(exception.getErrors().stream().map(Throwable::getMessage).toList().contains(PRODUCT_RATING_LIMIT));
         verify(productRepository, never()).save(any(Product.class));
     }
 
@@ -203,12 +202,12 @@ class CreateProductUseCaseImplTest {
                 .build();
 
         // Act & Assert
-        DomainValidationException exception = assertThrows(
-                DomainValidationException.class,
+        ApplicationException exception = assertThrows(
+                ApplicationException.class,
                 () -> createProductUseCase.createProduct(command)
         );
 
-        assertTrue(exception.getErrors().contains("Price cannot be negative"));
+        assertTrue(exception.getErrors().stream().map(Throwable::getMessage).toList().contains(PRODUCT_PRICE_NEGATIVE_ERROR));
         verify(productRepository, never()).save(any(Product.class));
     }
 
@@ -221,12 +220,12 @@ class CreateProductUseCaseImplTest {
                 .build();
 
         // Act & Assert
-        DomainValidationException exception = assertThrows(
-                DomainValidationException.class,
+        ApplicationException exception = assertThrows(
+                ApplicationException.class,
                 () -> createProductUseCase.createProduct(command)
         );
 
-        assertTrue(exception.getErrors().contains("Rating cannot be negative"));
+        assertTrue(exception.getErrors().stream().map(Throwable::getMessage).toList().contains(PRODUCT_RATING_NEGATIVE_ERROR));
         verify(productRepository, never()).save(any(Product.class));
     }
 
@@ -282,16 +281,16 @@ class CreateProductUseCaseImplTest {
                 .build();
 
         // Act & Assert
-        DomainValidationException exception = assertThrows(
-                DomainValidationException.class,
+        ApplicationException exception = assertThrows(
+                ApplicationException.class,
                 () -> createProductUseCase.createProduct(command)
         );
 
-        List<String> errors = exception.getErrors();
-        assertTrue(errors.contains("Product name is required"));
-        assertTrue(errors.contains("Product description is required"));
-        assertTrue(errors.contains("Price cannot be negative"));
-        assertTrue(errors.contains("Rating cannot be negative"));
+        List<String> errors = exception.getErrors().stream().map(Throwable::getMessage).toList();
+        assertTrue(errors.contains(PRODUCT_NAME_REQUIRED));
+        assertTrue(errors.contains(PRODUCT_DESCRIPTION_REQUIRED));
+        assertTrue(errors.contains(PRODUCT_PRICE_NEGATIVE_ERROR));
+        assertTrue(errors.contains(PRODUCT_RATING_NEGATIVE_ERROR));
         assertEquals(4, errors.size());
         verify(productRepository, never()).save(any(Product.class));
     }

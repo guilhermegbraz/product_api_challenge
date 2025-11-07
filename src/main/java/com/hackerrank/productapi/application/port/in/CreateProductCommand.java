@@ -3,7 +3,6 @@ package com.hackerrank.productapi.application.port.in;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.math.BigDecimal;
 import java.util.Map;
 
 @Getter
@@ -11,8 +10,8 @@ import java.util.Map;
 public class CreateProductCommand {
     private String name;
     private String description;
-    private BigDecimal price;
+    private String price;
     private String imageUrl;
-    private float rating;
+    private String rating;
     private Map<String, String> specifications;
 }

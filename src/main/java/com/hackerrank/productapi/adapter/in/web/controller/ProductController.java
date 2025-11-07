@@ -1,7 +1,8 @@
-package com.hackerrank.productapi.adapter.in.web;
+package com.hackerrank.productapi.adapter.in.web.controller;
 
-import com.hackerrank.productapi.application.port.in.CreateProductCommand;
+import com.hackerrank.productapi.adapter.in.web.dto.CreateProductCmdDto;
 import com.hackerrank.productapi.application.port.in.CreateProductUseCase;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,8 +21,8 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<Map<String, String>> createProduct(@RequestBody CreateProductCommand requestBody) {
-        String productCreatedId = createProductUseCase.createProduct(requestBody);
+    public ResponseEntity<Map<String, String>> createProduct(@Valid @RequestBody CreateProductCmdDto bodyCmd) {
+        String productCreatedId = createProductUseCase.createProduct(bodyCmd.toProductCommand());
         return ResponseEntity.ok(Map.of("productId", productCreatedId));
     }
 }

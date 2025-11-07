@@ -1,6 +1,7 @@
 package com.hackerrank.productapi.adapter.out.persistence.csv;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.hackerrank.productapi.adapter.out.persistence.exception.PersistenceException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +12,8 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.stream.Collectors;
+
+import static com.hackerrank.productapi.adapter.out.persistence.exception.PersistenceExceptionCode.*;
 
 public abstract class CsvRepository<T> {
 
@@ -45,7 +48,7 @@ public abstract class CsvRepository<T> {
             return new PageImpl<>(result, pageable, total);
 
         } catch (IOException e) {
-            throw new RuntimeException("Error reading CSV file", e);
+            throw new PersistenceException(ERROR_READING_CSV);
         } finally {
             lock.readLock().unlock();
         }
@@ -59,7 +62,7 @@ public abstract class CsvRepository<T> {
             writer.newLine();
             return entity;
         } catch (IOException e) {
-            throw new RuntimeException("Error writing CSV file", e);
+            throw new RuntimeException(ERROR_WRITING_CSV, e);
         } finally {
             lock.writeLock().unlock();
         }
@@ -82,7 +85,7 @@ public abstract class CsvRepository<T> {
 
             Files.write(filePath, Collections.singletonList(header));
         } catch (IOException e) {
-            throw new RuntimeException("Error creating CSV file", e);
+            throw new RuntimeException(ERROR_CREATING_CSV, e);
         }
     }
 

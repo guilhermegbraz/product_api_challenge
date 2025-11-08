@@ -2,8 +2,10 @@ package com.hackerrank.productapi.adapter.in.web.controller;
 
 import com.hackerrank.productapi.adapter.in.web.dto.CreateProductCmdDto;
 import com.hackerrank.productapi.adapter.in.web.dto.PageResponse;
+import com.hackerrank.productapi.adapter.in.web.dto.ProductResponseDto;
 import com.hackerrank.productapi.application.port.in.model.PaginatedResponse;
 import com.hackerrank.productapi.application.port.in.usecase.CreateProductUseCase;
+import com.hackerrank.productapi.application.port.in.usecase.DetailProductUseCase;
 import com.hackerrank.productapi.application.port.in.usecase.ListProductUseCase;
 import com.hackerrank.productapi.domain.model.Product;
 import jakarta.validation.Valid;
@@ -20,10 +22,12 @@ import java.util.Map;
 public class ProductController {
     private final CreateProductUseCase createProductUseCase;
     private final ListProductUseCase listProductUseCase;
+    private final DetailProductUseCase detailProductUseCase;
 
-    public ProductController(CreateProductUseCase createProductUseCase, ListProductUseCase listProductUseCase) {
+    public ProductController(CreateProductUseCase createProductUseCase, ListProductUseCase listProductUseCase, DetailProductUseCase detailProductUseCase) {
         this.createProductUseCase = createProductUseCase;
         this.listProductUseCase = listProductUseCase;
+        this.detailProductUseCase = detailProductUseCase;
     }
 
     @PostMapping(consumes = "application/json")
@@ -39,13 +43,20 @@ public class ProductController {
     }
 
     @GetMapping
-    public ResponseEntity<PageResponse<Product>> getProducts(
+    public ResponseEntity<PageResponse<ProductResponseDto>> getProducts(
             @RequestParam(defaultValue = "0")  int page,
             @RequestParam(defaultValue = "10") int size
     ) {
         PaginatedResponse<Product> products = listProductUseCase.listProducts(page, size);
-        PageResponse<Product> pageResponse = PageResponse.from(products);
+        PageResponse<ProductResponseDto> pageResponse = PageResponse.from(products, ProductResponseDto::from);
 
         return ResponseEntity.ok(pageResponse);
+    }
+
+    @GetMapping(value = "/{id}")
+    public ResponseEntity<ProductResponseDto> getProduct(@PathVariable String id) {
+        Product product = detailProductUseCase.detailProduct(id);
+
+        return ResponseEntity.ok(ProductResponseDto.from(product));
     }
 }

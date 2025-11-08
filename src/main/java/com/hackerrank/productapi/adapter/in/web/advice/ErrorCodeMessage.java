@@ -24,6 +24,7 @@ public class ErrorCodeMessage {
         messages.put(PRODUCT_RATING_LIMIT, "Rating must be between 0.0 and 5.0.");
         messages.put(PRODUCT_RATING_REQUIRED, "Some required fields are missing. Please fill in all mandatory fields.");
         messages.put(PRODUCT_INVALID_ID_FORMAT, "Product ID must be a valid UUID.");
+        messages.put(PRODUCT_NOT_FOUND, "Product with id %s not found");
 
         Map<String, String> titles = new HashMap<>();
         titles.put(PRODUCT_ALREADY_EXISTS, "A product with this name or ID already exists.");
@@ -35,6 +36,7 @@ public class ErrorCodeMessage {
         titles.put(UNABLE_TO_SEARCH_PRODUCT, "Unable to retrieve product");
         titles.put(PRODUCT_NOT_FOUND, "Product with id %s not found");
         titles.put(PRODUCT_PATCH_ERROR, "Unable to update product");
+        titles.put(UNABLE_TO_DELETE_PRODUCT, "Unable to delete product");
 
         // Infrastructure / Parsing
         messages.put(ERROR_READING_CSV, "An error occurred while reading our data base");

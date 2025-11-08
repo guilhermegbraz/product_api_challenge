@@ -5,33 +5,27 @@ import com.hackerrank.productapi.adapter.in.web.dto.PageResponse;
 import com.hackerrank.productapi.adapter.in.web.dto.PatchProductCmdDto;
 import com.hackerrank.productapi.adapter.in.web.dto.ProductResponseDto;
 import com.hackerrank.productapi.application.port.in.model.PaginatedResponse;
-import com.hackerrank.productapi.application.port.in.usecase.CreateProductUseCase;
-import com.hackerrank.productapi.application.port.in.usecase.DetailProductUseCase;
-import com.hackerrank.productapi.application.port.in.usecase.ListProductUseCase;
-import com.hackerrank.productapi.application.port.in.usecase.PatchProductUseCase;
+import com.hackerrank.productapi.application.port.in.usecase.*;
 import com.hackerrank.productapi.domain.model.Product;
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/products")
+@AllArgsConstructor
 public class ProductController {
     private final CreateProductUseCase createProductUseCase;
     private final ListProductUseCase listProductUseCase;
     private final DetailProductUseCase detailProductUseCase;
     private final PatchProductUseCase patchProductUseCase;
-
-    public ProductController(CreateProductUseCase createProductUseCase, ListProductUseCase listProductUseCase, DetailProductUseCase detailProductUseCase, PatchProductUseCase patchProductUseCase) {
-        this.createProductUseCase = createProductUseCase;
-        this.listProductUseCase = listProductUseCase;
-        this.detailProductUseCase = detailProductUseCase;
-        this.patchProductUseCase = patchProductUseCase;
-    }
+    private final DeleteProductUseCase deleteProductUseCase;
 
     @PostMapping(consumes = "application/json")
     public ResponseEntity<Map<String, String>> createProduct(@Valid @RequestBody CreateProductCmdDto bodyCmd) {
@@ -66,6 +60,12 @@ public class ProductController {
     @PatchMapping(value = "/{id}")
     public ResponseEntity<ProductResponseDto> patchProduct(@PathVariable String id, @RequestBody PatchProductCmdDto bodyCmd) {
         Product updated = patchProductUseCase.patchProduct(id, bodyCmd.toProductCommand());
-        return ResponseEntity.ok(ProductResponseDto.from(updated));
+        return ResponseEntity.accepted().body(ProductResponseDto.from(updated));
+    }
+
+    @DeleteMapping(value = "/{id}")
+    public ResponseEntity<Void> deleteProduct(@PathVariable String id) {
+        deleteProductUseCase.deleteProduct(id);
+        return ResponseEntity.noContent().build();
     }
 }

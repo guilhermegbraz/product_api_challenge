@@ -40,6 +40,16 @@ public class CsvProductRepository extends CsvRepository<Product> implements Prod
     }
 
     @Override
+    public Product update(Product updated) {
+        boolean productUpdatedSuccess = super.update(updated.getId().toString(), updated);
+        if (productUpdatedSuccess) {
+            return updated;
+        } else {
+            throw new RuntimeException("Unable to update product.");
+        }
+    }
+
+    @Override
     public Product deserialize(String line, String[] headers) {
         return ProductCsvMapper.deserialize(line);
     }

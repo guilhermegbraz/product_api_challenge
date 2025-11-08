@@ -7,10 +7,12 @@ import com.hackerrank.productapi.domain.model.Product;
 import java.math.BigDecimal;
 import java.util.*;
 
+import static com.hackerrank.productapi.adapter.out.persistence.csv.CsvRepository.SEPARATOR;
+
 public class ProductCsvMapper {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
-    private static final String SEPARATOR = ",";
+
     private static final String QUOTE = "\"";
     private static final String ESCAPED_QUOTE = "\"\"";
 

@@ -2,15 +2,13 @@ package com.hackerrank.productapi.adapter.out.persistence.csv;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.hackerrank.productapi.adapter.out.persistence.exception.PersistenceException;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.lang.reflect.Field;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
+import java.nio.file.*;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -20,11 +18,18 @@ import java.util.stream.Collectors;
 
 import static com.hackerrank.productapi.adapter.out.persistence.exception.PersistenceExceptionCode.*;
 
+/**
+ * Abstract generic csv repository. Operations are implemented with read/write locks.
+ *
+ * @param <T> Entity to be stored
+ */
+@Slf4j
 public abstract class CsvRepository<T> {
 
     private final Class<T> type;
     private final Path filePath;
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
+    public static final String SEPARATOR = ",";
 
     public CsvRepository(Class<T> type, String filePath) {
         this.type = type;
@@ -35,7 +40,7 @@ public abstract class CsvRepository<T> {
     /**
      * List entity from offset to offset + limit
      *
-     * @param offset number of entity to skip
+     * @param offset number of entities to skip
      * @param limit quantity of entity to return
      * @return list of entity
      */
@@ -45,7 +50,7 @@ public abstract class CsvRepository<T> {
             String header = reader.readLine();
             if (header == null) return List.of();
 
-            String[] headers = header.split(",");
+            String[] headers = header.split(SEPARATOR);
 
             return reader.lines()
                     .skip(offset)
@@ -64,7 +69,7 @@ public abstract class CsvRepository<T> {
         try (BufferedReader reader = Files.newBufferedReader(filePath)) {
             String header = reader.readLine();
             if (header == null) return Optional.empty();
-            String[] headers = header.split(",");
+            String[] headers = header.split(SEPARATOR);
             return reader.lines()
                     .filter(line -> line.trim().startsWith(id))
                     .findFirst()
@@ -72,6 +77,8 @@ public abstract class CsvRepository<T> {
 
         } catch (IOException e) {
             throw new PersistenceException(ERROR_READING_CSV);
+        } finally {
+            lock.readLock().unlock();
         }
     }
 
@@ -106,6 +113,8 @@ public abstract class CsvRepository<T> {
             return reader.lines().skip(1).count();
         } catch (IOException e) {
             throw new PersistenceException(ERROR_READING_CSV);
+        } finally {
+            lock.readLock().unlock();
         }
     }
 
@@ -122,11 +131,60 @@ public abstract class CsvRepository<T> {
 
             String header = Arrays.stream(fields)
                     .map(Field::getName)
-                    .collect(Collectors.joining(","));
+                    .collect(Collectors.joining(SEPARATOR));
 
             Files.write(filePath, Collections.singletonList(header));
         } catch (IOException e) {
             throw new RuntimeException(ERROR_CREATING_CSV, e);
+        }
+    }
+
+    public boolean update(String id, T updatedEntity) {
+        lock.writeLock().lock();
+        Path tempFile = filePath.resolveSibling(filePath.getFileName() + ".tmp");
+        String newLine = serialize(updatedEntity);
+        try (BufferedReader reader = Files.newBufferedReader(filePath);
+             BufferedWriter writer = Files.newBufferedWriter(tempFile, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)
+        ) {
+            String header = reader.readLine();
+            if (header == null) return false;
+            writer.write(header);
+            writer.newLine();
+
+            boolean updated = false;
+
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.startsWith(id)) {
+                    writer.write(newLine);
+                    updated = true;
+                } else {
+                    writer.write(line);
+                }
+                writer.newLine();
+            }
+
+            writer.flush();
+            Files.move(tempFile, filePath, StandardCopyOption.REPLACE_EXISTING);
+            log.info("Updated entity with ID {} in {}", id, filePath);
+
+            return updated;
+        } catch (IOException e) {
+            log.error("Failed to update entity in CSV: {}", filePath, e);
+            throw new PersistenceException(ERROR_UPDATING_CSV);
+        } finally {
+            tryDeleteTemp(tempFile);
+            lock.writeLock().unlock();
+        }
+    }
+
+    private void tryDeleteTemp(Path tempFile) {
+        try {
+            if (Files.exists(tempFile)) {
+                Files.delete(tempFile);
+            }
+        } catch (IOException e) {
+            log.warn("Failed to delete temporary file: {}", tempFile);
         }
     }
 

@@ -34,6 +34,7 @@ public class ErrorCodeMessage {
         titles.put(PERSISTENCE_ERROR, "Unable to persist product");
         titles.put(UNABLE_TO_SEARCH_PRODUCT, "Unable to retrieve product");
         titles.put(PRODUCT_NOT_FOUND, "Product with id %s not found");
+        titles.put(PRODUCT_PATCH_ERROR, "Unable to update product");
 
         // Infrastructure / Parsing
         messages.put(ERROR_READING_CSV, "An error occurred while reading our data base");

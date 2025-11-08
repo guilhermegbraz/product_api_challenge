@@ -8,5 +8,5 @@ import java.util.UUID;
 public interface ProductRepository {
     UUID save(Product product);
     long count();
-    List<Product> listProducts(int page, int size);
+    List<Product> listProducts(int offset, int size);
 }

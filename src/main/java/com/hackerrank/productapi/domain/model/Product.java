@@ -2,6 +2,7 @@ package com.hackerrank.productapi.domain.model;
 
 import com.hackerrank.productapi.domain.exception.DomainException;
 import lombok.Getter;
+import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -14,6 +15,7 @@ import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.*;
  * A Product instance is always in a valid state.
  */
 @Getter
+@ToString
 public class Product {
     private final UUID id;
     private String name;
@@ -80,4 +82,6 @@ public class Product {
             throw new DomainException(PRODUCT_CREATION_ERROR, errors.stream().map(DomainException::new).toList());
         }
     }
+
+
 }

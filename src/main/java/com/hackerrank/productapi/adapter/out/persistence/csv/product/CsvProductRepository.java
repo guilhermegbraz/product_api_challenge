@@ -29,9 +29,7 @@ public class CsvProductRepository extends CsvRepository<Product> implements Prod
     }
 
     @Override
-    public List<Product> listProducts(int page, int size) {
-        int offset = page * size;
-
+    public List<Product> listProducts(int offset, int size) {
         return super.findAll(offset, size);
     }
 

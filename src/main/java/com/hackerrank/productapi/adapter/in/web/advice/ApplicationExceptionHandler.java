@@ -2,6 +2,7 @@ package com.hackerrank.productapi.adapter.in.web.advice;
 
 import com.hackerrank.productapi.adapter.in.web.dto.ApiError;
 import com.hackerrank.productapi.application.port.in.exception.ApplicationException;
+import com.hackerrank.productapi.application.port.in.exception.ExceptionType;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,9 +14,10 @@ public class ApplicationExceptionHandler {
 
     @ExceptionHandler(ApplicationException.class)
     public ResponseEntity<ApiError> handleApplicationException(ApplicationException ex, HttpServletRequest request) {
+        HttpStatus status = ExceptionType.DOMAIN.equals(ex.getType()) ? HttpStatus.BAD_REQUEST : HttpStatus.INTERNAL_SERVER_ERROR;
 
         ApiError error = ApiError.builder()
-                .status(HttpStatus.BAD_REQUEST.value())
+                .status(status.value())
                 .error(ErrorCodeMessage.TITLES.get(ex.getMessage()))
                 .messages(
                         ex.getErrors().stream()

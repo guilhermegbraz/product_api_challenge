@@ -4,6 +4,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.hackerrank.productapi.adapter.out.persistence.exception.PersistenceExceptionCode.*;
+import static com.hackerrank.productapi.application.port.in.exception.ApplicationExceptionCode.LIST_PRODUCTS_ERROR;
+import static com.hackerrank.productapi.application.port.in.exception.ApplicationExceptionCode.PERSISTENCE_ERROR;
 import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.*;
 
 public class ErrorCodeMessage {
@@ -27,14 +30,14 @@ public class ErrorCodeMessage {
         titles.put(CANNOT_UPDATE_NONEXISTENT_PRODUCT, "Cannot update a product that doesn’t exist.");
         titles.put(CANNOT_DELETE_NONEXISTENT_PRODUCT, "Cannot delete a product that doesn’t exist.");
         titles.put(PRODUCT_CREATION_ERROR, "Error while creating product");
-        // Infrastructure / Parsing
-        messages.put("CSV_READ_ERROR", "An error occurred while reading the CSV file.");
-        messages.put("CSV_WRITE_ERROR", "An error occurred while writing to the CSV file.");
-        messages.put("CSV_PARSE_ERROR", "Some product data could not be parsed correctly.");
-        messages.put("CSV_DUPLICATE_ENTRY", "This record already exists in the CSV data store.");
+        titles.put(LIST_PRODUCTS_ERROR, "Error while Paginating products");
+        titles.put(PERSISTENCE_ERROR, "Unable to persist product");
 
-        // Generic Domain Errors
-        messages.put("UNKNOWN_ERROR", "An unexpected error occurred. Please try again later.");
+        // Infrastructure / Parsing
+        messages.put(ERROR_READING_CSV, "An error occurred while reading our data base");
+        messages.put(ERROR_WRITING_CSV, "An error occurred while writing on our data base");
+        messages.put(ERROR_CREATING_CSV, "An error occurred while creating our data base");
+
 
         USER_FRIENDLY_MESSAGES = Collections.unmodifiableMap(messages);
         TITLES = Collections.unmodifiableMap(titles);

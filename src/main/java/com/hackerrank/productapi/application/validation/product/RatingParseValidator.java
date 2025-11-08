@@ -1,5 +1,6 @@
 package com.hackerrank.productapi.application.validation.product;
 
+import com.hackerrank.productapi.application.port.in.exception.ExceptionType;
 import com.hackerrank.productapi.application.port.in.model.CreateProductCommand;
 import com.hackerrank.productapi.application.port.in.exception.ApplicationException;
 import com.hackerrank.productapi.application.validation.Validator;
@@ -13,11 +14,11 @@ public class RatingParseValidator implements Validator<CreateProductCommand> {
     public ApplicationException checkViolations(CreateProductCommand cmd) {
         try {
             if (cmd.getRating() == null) {
-                throw new ApplicationException(PRODUCT_RATING_REQUIRED);
+                throw new ApplicationException(PRODUCT_RATING_REQUIRED, ExceptionType.DOMAIN);
             }
             Float.parseFloat(cmd.getRating());
         } catch (NumberFormatException e) {
-            return new ApplicationException(INVALID_RATING_FORMAT);
+            return new ApplicationException(INVALID_RATING_FORMAT, ExceptionType.DOMAIN);
         }
         return null;
     }

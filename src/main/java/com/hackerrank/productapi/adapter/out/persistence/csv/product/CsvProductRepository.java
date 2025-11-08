@@ -5,6 +5,7 @@ import com.hackerrank.productapi.application.port.out.ProductRepository;
 import com.hackerrank.productapi.domain.model.Product;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public class CsvProductRepository extends CsvRepository<Product> implements ProductRepository {
@@ -31,6 +32,11 @@ public class CsvProductRepository extends CsvRepository<Product> implements Prod
     @Override
     public List<Product> listProducts(int offset, int size) {
         return super.findAll(offset, size);
+    }
+
+    @Override
+    public Optional<Product> findById(UUID id) {
+        return super.findById(id.toString());
     }
 
     @Override

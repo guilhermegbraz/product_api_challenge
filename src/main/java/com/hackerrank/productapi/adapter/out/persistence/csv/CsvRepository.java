@@ -14,6 +14,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.stream.Collectors;
 
@@ -55,6 +56,22 @@ public abstract class CsvRepository<T> {
             throw new PersistenceException(ERROR_READING_CSV);
         } finally {
             lock.readLock().unlock();
+        }
+    }
+
+    public Optional<T> findById(String id) {
+        lock.readLock().lock();
+        try (BufferedReader reader = Files.newBufferedReader(filePath)) {
+            String header = reader.readLine();
+            if (header == null) return Optional.empty();
+            String[] headers = header.split(",");
+            return reader.lines()
+                    .filter(line -> line.trim().startsWith(id))
+                    .findFirst()
+                    .flatMap(line -> Optional.of(deserialize(line, headers)));
+
+        } catch (IOException e) {
+            throw new PersistenceException(ERROR_READING_CSV);
         }
     }
 

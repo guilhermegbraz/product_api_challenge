@@ -11,4 +11,6 @@ public interface ProductRepository {
     long count();
     List<Product> listProducts(int offset, int size);
     Optional<Product> findById(UUID id);
+
+    Product update(Product updated);
 }

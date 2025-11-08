@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static com.hackerrank.productapi.testdata.ProductTestData.*;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CsvProductRepositoryTest {
@@ -37,7 +38,7 @@ class CsvProductRepositoryTest {
     @DisplayName("Should save product and return UUID")
     void shouldSaveProductAndReturnUUID() {
         // Arrange
-        Product product = createLaptopProduct();
+        Product product = createProduct1();
 
         // Act
         UUID savedId = repository.save(product);
@@ -51,8 +52,8 @@ class CsvProductRepositoryTest {
     @DisplayName("Should save multiple products")
     void shouldSaveMultipleProducts() {
         // Arrange
-        Product product1 = createLaptopProduct();
-        Product product2 = createMouseProduct();
+        Product product1 = createProduct1();
+        Product product2 = createProduct2();
 
         // Act
         UUID id1 = repository.save(product1);
@@ -69,7 +70,7 @@ class CsvProductRepositoryTest {
     void shouldSerializeProductToCsvLine() {
         // Arrange
         UUID productId = UUID.randomUUID();
-        Product product = createLaptopProductWithId(productId);
+        Product product = createProduct1WithId(productId);
 
         // Act
         String csvLine = repository.serialize(product);
@@ -79,9 +80,9 @@ class CsvProductRepositoryTest {
         assertTrue(csvLine.contains(productId.toString()));
         assertTrue(csvLine.contains(PRODUCT_NAME_1));
         assertTrue(csvLine.contains(PRODUCT_DESCRIPTION_1));
-        assertTrue(csvLine.contains(PRODUCT_PRICE_1.toString()));
+        assertTrue(csvLine.contains(PRODUCT_PRICE_1));
         assertTrue(csvLine.contains(PRODUCT_IMAGE_URL_1));
-        assertTrue(csvLine.contains(String.valueOf(PRODUCT_RATING_1)));
+        assertTrue(csvLine.contains(PRODUCT_RATING_1));
     }
 
     @Test
@@ -124,9 +125,14 @@ class CsvProductRepositoryTest {
 
         // Act
         UUID savedId = repository.save(product);
+        List<Product> persistedProducts = this.repository.listProducts(0, 1);
 
         // Assert
         assertNotNull(savedId);
+        assertEquals(1, persistedProducts.size());
+        assertThat(product)
+                .usingRecursiveComparison()
+                .isEqualTo(persistedProducts.getFirst());
     }
 
     @Test
@@ -134,7 +140,7 @@ class CsvProductRepositoryTest {
     void shouldSerializeAndDeserializeMaintainingDataIntegrity() {
         // Arrange
         UUID originalId = UUID.randomUUID();
-        Product originalProduct = createLaptopProductWithId(originalId);
+        Product originalProduct = createProduct1WithId(originalId);
 
         String[] headers = {"id", "name", "description", "price", "imageUrl", "rating", "specifications"};
 
@@ -220,7 +226,7 @@ class CsvProductRepositoryTest {
     @DisplayName("Should handle product with multiple specifications")
     void shouldHandleMultipleSpecifications() {
         // Arrange
-        Product product = createLaptopProduct();
+        Product product = createProduct1();
 
         // Act
         UUID savedId = repository.save(product);
@@ -306,8 +312,8 @@ class CsvProductRepositoryTest {
     @DisplayName("Should append products to existing CSV file")
     void shouldAppendProductsToExistingFile() throws IOException {
         // Arrange
-        Product product1 = createLaptopProduct();
-        Product product2 = createMouseProduct();
+        Product product1 = createProduct1();
+        Product product2 = createProduct2();
 
         // Act
         repository.save(product1);

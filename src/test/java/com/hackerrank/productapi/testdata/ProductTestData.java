@@ -64,7 +64,7 @@ public class ProductTestData {
     public static final String SPEC_VALUE_512GB = "512GB SSD";
     public static final String SPEC_VALUE_16GB = "16GB DDR4";
     public static final String SPEC_VALUE_I7 = "Intel Core i7-11800H";
-
+    public static final String DESCRIPTION_WITH_SPECIAL_CHARS = "Description with special chars: @#$%";
 
 
     public static Map<String, String> createDefaultSpecifications() {
@@ -94,7 +94,7 @@ public class ProductTestData {
     /**
      * Creates a laptop product with full specifications.
      */
-    public static Product createLaptopProduct() {
+    public static Product createProduct1() {
         return Product.createWithoutId(
                 PRODUCT_NAME_1,
                 PRODUCT_DESCRIPTION_1,
@@ -108,7 +108,7 @@ public class ProductTestData {
     /**
      * Creates a laptop product with specified ID.
      */
-    public static Product createLaptopProductWithId(UUID id) {
+    public static Product createProduct1WithId(UUID id) {
         return Product.createWithId(
                 id,
                 PRODUCT_NAME_1,
@@ -123,7 +123,7 @@ public class ProductTestData {
     /**
      * Creates a mouse product with minimal specifications.
      */
-    public static Product createMouseProduct() {
+    public static Product createProduct2() {
         return Product.createWithoutId(
                 PRODUCT_NAME_2,
                 PRODUCT_DESCRIPTION_2,
@@ -139,9 +139,9 @@ public class ProductTestData {
      */
     public static Product createProductWithNullSpecifications() {
         return Product.createWithoutId(
-                "Simple Product",
+                PRODUCT_NAME_2,
                 "Simple Description",
-                new BigDecimal("50.00"),
+                new BigDecimal(PRODUCT_PRICE_2),
                 null,
                 Float.parseFloat(MID_RATING),
                 null
@@ -168,9 +168,9 @@ public class ProductTestData {
     public static Product createProductWithSpecialCharacters() {
         return Product.createWithoutId(
                 PRODUCT_NAME_WITH_SPECIAL_CHARS,
-                "Description with special chars: @#$%",
-                new BigDecimal("150.00"),
-                "http://example.com/special.jpg",
+                DESCRIPTION_WITH_SPECIAL_CHARS,
+                new BigDecimal(CHEAP_PRICE),
+                PRODUCT_IMAGE_URL_2,
                 4.2f,
                 new HashMap<>()
         );
@@ -186,7 +186,7 @@ public class ProductTestData {
         return Product.createWithoutId(
                 PRODUCT_NAME_WITH_COMMAS,
                 PRODUCT_DESCRIPTION_WITH_COMMAS,
-                new BigDecimal("99.99"),
+                new BigDecimal(CHEAP_PRICE),
                 "http://example.com/comma-product.jpg",
                 4.0f,
                 specs

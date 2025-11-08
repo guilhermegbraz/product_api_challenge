@@ -1,7 +1,8 @@
-package com.hackerrank.productapi.application.service;
+package com.hackerrank.productapi.application.service.unitytests;
 
 import com.hackerrank.productapi.application.port.in.model.PaginatedResponse;
 import com.hackerrank.productapi.application.port.out.ProductRepository;
+import com.hackerrank.productapi.application.service.ListProductUseCaseImpl;
 import com.hackerrank.productapi.domain.model.Product;
 import com.hackerrank.productapi.testdata.ProductTestData;
 import org.junit.jupiter.api.BeforeEach;

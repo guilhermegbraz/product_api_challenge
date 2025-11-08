@@ -4,6 +4,7 @@ import com.hackerrank.productapi.adapter.out.persistence.csv.CsvRepository;
 import com.hackerrank.productapi.application.port.out.ProductRepository;
 import com.hackerrank.productapi.domain.model.Product;
 
+import java.util.List;
 import java.util.UUID;
 
 public class CsvProductRepository extends CsvRepository<Product> implements ProductRepository {
@@ -20,6 +21,18 @@ public class CsvProductRepository extends CsvRepository<Product> implements Prod
 
     public UUID save(Product product) {
         return super.persist(product).getId();
+    }
+
+    @Override
+    public long count() {
+        return super.countRecords();
+    }
+
+    @Override
+    public List<Product> listProducts(int page, int size) {
+        int offset = page * size;
+
+        return super.findAll(offset, size);
     }
 
     @Override

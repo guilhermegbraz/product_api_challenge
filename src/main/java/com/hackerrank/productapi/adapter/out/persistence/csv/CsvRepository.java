@@ -2,14 +2,18 @@ package com.hackerrank.productapi.adapter.out.persistence.csv;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.hackerrank.productapi.adapter.out.persistence.exception.PersistenceException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
 import java.lang.reflect.Field;
-import java.nio.file.*;
-import java.util.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.stream.Collectors;
 
@@ -27,26 +31,26 @@ public abstract class CsvRepository<T> {
         ensureFileWithHeader();
     }
 
-    public Page<T> findAll(Pageable pageable) {
+    /**
+     * List entity from offset to offset + limit
+     *
+     * @param offset number of entity to skip
+     * @param limit quantity of entity to return
+     * @return list of entity
+     */
+    public List<T> findAll(int offset, int limit) {
         lock.readLock().lock();
-        int offset = (int) pageable.getOffset();
-        int limit = pageable.getPageSize();
-
         try (BufferedReader reader = Files.newBufferedReader(filePath)) {
             String header = reader.readLine();
-            if (header == null) return Page.empty(pageable);
+            if (header == null) return List.of();
 
             String[] headers = header.split(",");
 
-            List<T> result =  reader.lines()
+            return reader.lines()
                     .skip(offset)
                     .limit(limit)
                     .map(line -> deserialize(line, headers))
                     .toList();
-            int total = result.size();
-
-            return new PageImpl<>(result, pageable, total);
-
         } catch (IOException e) {
             throw new PersistenceException(ERROR_READING_CSV);
         } finally {
@@ -54,6 +58,12 @@ public abstract class CsvRepository<T> {
         }
     }
 
+    /**
+     * Lock CSV file and save new register.
+     *
+     * @param entity entity to be saved
+     * @return persisted entity
+     */
     public T persist(T entity) {
         lock.writeLock().lock();
         try (BufferedWriter writer = Files.newBufferedWriter(filePath, StandardOpenOption.APPEND)) {
@@ -65,6 +75,20 @@ public abstract class CsvRepository<T> {
             throw new RuntimeException(ERROR_WRITING_CSV, e);
         } finally {
             lock.writeLock().unlock();
+        }
+    }
+
+    /**
+     * Counts the number of records in the CSV file.
+     *
+     * @return number of records
+     */
+    public long countRecords() {
+        lock.readLock().lock();
+        try (BufferedReader reader = Files.newBufferedReader(filePath)) {
+            return reader.lines().skip(1).count();
+        } catch (IOException e) {
+            throw new PersistenceException(ERROR_READING_CSV);
         }
     }
 

@@ -58,12 +58,19 @@ public abstract class CsvRepository<T> {
                     .map(line -> deserialize(line, headers))
                     .toList();
         } catch (IOException e) {
+            log.error("Failed to read CSV: {}", filePath, e);
             throw new PersistenceException(ERROR_READING_CSV);
         } finally {
             lock.readLock().unlock();
         }
     }
 
+    /**
+     * Find entity by id. Method locks csv file and reads line by line looking for id match.
+     *
+     * @param id entity id to be found
+     * @return Optional of entity
+     */
     public Optional<T> findById(String id) {
         lock.readLock().lock();
         try (BufferedReader reader = Files.newBufferedReader(filePath)) {
@@ -76,6 +83,7 @@ public abstract class CsvRepository<T> {
                     .flatMap(line -> Optional.of(deserialize(line, headers)));
 
         } catch (IOException e) {
+            log.error("Failed to read CSV: {}", filePath, e);
             throw new PersistenceException(ERROR_READING_CSV);
         } finally {
             lock.readLock().unlock();
@@ -94,8 +102,10 @@ public abstract class CsvRepository<T> {
             String line = serialize(entity);
             writer.write(line);
             writer.newLine();
+            log.info("Saved entity with {} in {}", entity, filePath);
             return entity;
         } catch (IOException e) {
+            log.error("Failed to write entity {} on  CSV: {}", entity, filePath, e);
             throw new RuntimeException(ERROR_WRITING_CSV, e);
         } finally {
             lock.writeLock().unlock();
@@ -112,33 +122,22 @@ public abstract class CsvRepository<T> {
         try (BufferedReader reader = Files.newBufferedReader(filePath)) {
             return reader.lines().skip(1).count();
         } catch (IOException e) {
+            log.error("Failed to read CSV: {}", filePath, e);
             throw new PersistenceException(ERROR_READING_CSV);
         } finally {
             lock.readLock().unlock();
         }
     }
 
-    private void ensureFileWithHeader() {
-        if (Files.exists(filePath)) return;
-
-        try {
-            Files.createDirectories(filePath.getParent());
-            Files.createFile(filePath);
-
-            Field[] fields = Arrays.stream(type.getDeclaredFields())
-                    .filter(f -> !f.isAnnotationPresent(JsonIgnore.class))
-                    .toArray(Field[]::new);
-
-            String header = Arrays.stream(fields)
-                    .map(Field::getName)
-                    .collect(Collectors.joining(SEPARATOR));
-
-            Files.write(filePath, Collections.singletonList(header));
-        } catch (IOException e) {
-            throw new RuntimeException(ERROR_CREATING_CSV, e);
-        }
-    }
-
+    /**
+     * Lock the CSV file, read all lines writes to a new file. When the entity to be updated is found,
+     * update it and write on the new file.
+     * By the end of the process, the temp file replaces the original file.
+     *
+     * @param id id of the entity to be updated
+     * @param updatedEntity entity to be updated
+     * @return true if the entity was updated
+     */
     public boolean update(String id, T updatedEntity) {
         lock.writeLock().lock();
         Path tempFile = filePath.resolveSibling(filePath.getFileName() + ".tmp");
@@ -175,6 +174,71 @@ public abstract class CsvRepository<T> {
         } finally {
             tryDeleteTemp(tempFile);
             lock.writeLock().unlock();
+        }
+    }
+
+    /**
+     * Lock the CSV file, read all lines writes to a new file. When the entity to be deleted is found,
+     * it skips it and writes all other lines on the new file.
+     *
+     * @param id entity id to be deleted
+     * @return true if the entity was deleted
+     */
+    public boolean deleteById(String id) {
+        lock.writeLock().lock();
+        Path tempFile = filePath.resolveSibling(filePath.getFileName() + ".tmp");
+
+        try (BufferedReader reader = Files.newBufferedReader(filePath);
+             BufferedWriter writer = Files.newBufferedWriter(tempFile, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)
+        ) {
+            String header = reader.readLine();
+            if (header == null) return false;
+            writer.write(header);
+            writer.newLine();
+
+            boolean deleted = false;
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (!deleted && line.startsWith(id)) {
+                    deleted = true;
+                    continue;
+                }
+                writer.write(line);
+                writer.newLine();
+            }
+            writer.flush();
+            Files.move(tempFile, filePath, StandardCopyOption.REPLACE_EXISTING);
+            log.info("Deleted entity with ID {} from {}", id, filePath);
+
+            return deleted;
+
+        } catch (IOException e) {
+            log.error("Failed to delete entity with ID {} from CSV: {}", id, filePath, e);
+            throw new PersistenceException(ERROR_UPDATING_CSV);
+        } finally {
+            tryDeleteTemp(tempFile);
+            lock.writeLock().unlock();
+        }
+    }
+
+    private void ensureFileWithHeader() {
+        if (Files.exists(filePath)) return;
+
+        try {
+            Files.createDirectories(filePath.getParent());
+            Files.createFile(filePath);
+
+            Field[] fields = Arrays.stream(type.getDeclaredFields())
+                    .filter(f -> !f.isAnnotationPresent(JsonIgnore.class))
+                    .toArray(Field[]::new);
+
+            String header = Arrays.stream(fields)
+                    .map(Field::getName)
+                    .collect(Collectors.joining(SEPARATOR));
+
+            Files.write(filePath, Collections.singletonList(header));
+        } catch (IOException e) {
+            throw new RuntimeException(ERROR_CREATING_CSV, e);
         }
     }
 

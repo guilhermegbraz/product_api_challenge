@@ -40,13 +40,13 @@ public class CsvProductRepository extends CsvRepository<Product> implements Prod
     }
 
     @Override
-    public Product update(Product updated) {
-        boolean productUpdatedSuccess = super.update(updated.getId().toString(), updated);
-        if (productUpdatedSuccess) {
-            return updated;
-        } else {
-            throw new RuntimeException("Unable to update product.");
-        }
+    public boolean update(Product updated) {
+        return super.update(updated.getId().toString(), updated);
+    }
+
+    @Override
+    public boolean delete(UUID id) {
+        return super.deleteById(id.toString());
     }
 
     @Override

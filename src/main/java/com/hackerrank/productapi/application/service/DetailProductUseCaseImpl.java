@@ -1,0 +1,41 @@
+package com.hackerrank.productapi.application.service;
+
+import com.hackerrank.productapi.application.port.in.exception.ApplicationException;
+import com.hackerrank.productapi.application.port.in.exception.ExceptionType;
+import com.hackerrank.productapi.application.port.in.usecase.DetailProductUseCase;
+import com.hackerrank.productapi.application.port.out.ProductRepository;
+import com.hackerrank.productapi.domain.exception.DomainException;
+import com.hackerrank.productapi.domain.model.Product;
+
+import java.util.List;
+import java.util.UUID;
+
+import static com.hackerrank.productapi.application.port.in.exception.ApplicationExceptionCode.PRODUCT_NOT_FOUND;
+import static com.hackerrank.productapi.application.port.in.exception.ApplicationExceptionCode.UNABLE_TO_SEARCH_PRODUCT;
+import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.PRODUCT_INVALID_ID_FORMAT;
+
+public class DetailProductUseCaseImpl implements DetailProductUseCase {
+
+    private final ProductRepository productRepository;
+
+    public DetailProductUseCaseImpl(ProductRepository productRepository) {
+        this.productRepository = productRepository;
+    }
+
+    @Override
+    public Product detailProduct(String id) {
+        try {
+            UUID.fromString(id);
+
+            return productRepository.findById(UUID.fromString(id))
+                    .orElseThrow(() -> new ApplicationException(PRODUCT_NOT_FOUND, id, ExceptionType.DOMAIN));
+
+        } catch (IllegalArgumentException e) {
+            throw new ApplicationException(
+                    UNABLE_TO_SEARCH_PRODUCT,
+                    List.of(new DomainException(PRODUCT_INVALID_ID_FORMAT)),
+                    ExceptionType.DOMAIN
+            );
+        }
+    }
+}

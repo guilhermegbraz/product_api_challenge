@@ -1,6 +1,6 @@
 package com.hackerrank.productapi.adapter.in.web.dto;
 
-import com.hackerrank.productapi.application.port.in.CreateProductCommand;
+import com.hackerrank.productapi.application.port.in.model.CreateProductCommand;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;

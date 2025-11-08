@@ -1,6 +1,6 @@
 package com.hackerrank.productapi.application.service.unitytests;
 
-import com.hackerrank.productapi.application.port.in.CreateProductCommand;
+import com.hackerrank.productapi.application.port.in.model.CreateProductCommand;
 import com.hackerrank.productapi.application.port.in.exception.ApplicationException;
 import com.hackerrank.productapi.application.port.out.ProductRepository;
 import com.hackerrank.productapi.application.service.CreateProductUseCaseImpl;

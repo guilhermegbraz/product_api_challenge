@@ -1,4 +1,4 @@
-package com.hackerrank.productapi.application.port.in;
+package com.hackerrank.productapi.application.port.in.model;
 
 import lombok.Builder;
 import lombok.Getter;

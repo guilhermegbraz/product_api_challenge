@@ -1,6 +1,6 @@
 package com.hackerrank.productapi.testdata;
 
-import com.hackerrank.productapi.application.port.in.CreateProductCommand;
+import com.hackerrank.productapi.application.port.in.model.CreateProductCommand;
 import com.hackerrank.productapi.domain.model.Product;
 
 import java.math.BigDecimal;

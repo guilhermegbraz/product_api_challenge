@@ -7,6 +7,7 @@ import com.hackerrank.productapi.application.port.in.usecase.DetailProductUseCas
 import com.hackerrank.productapi.application.port.out.ProductRepository;
 import com.hackerrank.productapi.domain.exception.DomainException;
 import com.hackerrank.productapi.domain.model.Product;
+import com.hackerrank.productapi.domain.utils.ProductUtils;
 
 import java.util.List;
 import java.util.UUID;
@@ -26,16 +27,16 @@ public class DetailProductUseCaseImpl implements DetailProductUseCase {
     @Override
     public Product detailProduct(String id) {
         try {
-            UUID.fromString(id);
+            UUID productId = ProductUtils.parseProductId(id);
 
-            return productRepository.findById(UUID.fromString(id))
-                    .orElseThrow(() -> new ApplicationException(PRODUCT_NOT_FOUND, id, ExceptionType.DOMAIN));
+            return productRepository.findById(productId)
+                    .orElseThrow(() -> new ApplicationException(PRODUCT_NOT_FOUND, id, ExceptionType.RESOURCE_NOT_FOUND));
 
-        } catch (IllegalArgumentException e) {
+        } catch (DomainException e) {
             throw new ApplicationException(
                     UNABLE_TO_SEARCH_PRODUCT,
                     List.of(new DomainException(PRODUCT_INVALID_ID_FORMAT)),
-                    ExceptionType.DOMAIN
+                    ExceptionType.DOMAIN_VALIDATION
             );
         } catch (PersistenceException e) {
             throw new ApplicationException(UNABLE_TO_SEARCH_PRODUCT, List.of(e), ExceptionType.APPLICATION);

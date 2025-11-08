@@ -71,7 +71,7 @@ class PatchProductUseCaseImplTest {
                 .name("Invalid Product")
                 .build();
 
-        ApplicationException validationError = new ApplicationException("INVALID", ExceptionType.DOMAIN);
+        ApplicationException validationError = new ApplicationException("INVALID", ExceptionType.DOMAIN_VALIDATION);
         when(validators.get(0).checkViolations(command)).thenReturn(validationError);
 
         // when / then
@@ -81,7 +81,7 @@ class PatchProductUseCaseImplTest {
         );
 
         assertThat(exception.getMessage()).isEqualTo(PRODUCT_CREATION_ERROR);
-        assertThat(exception.getType()).isEqualTo(ExceptionType.DOMAIN);
+        assertThat(exception.getType()).isEqualTo(ExceptionType.DOMAIN_VALIDATION);
         verifyNoInteractions(detailProductUseCase, productRepository);
     }
 
@@ -105,7 +105,7 @@ class PatchProductUseCaseImplTest {
         );
 
         assertThat(exception.getMessage()).isEqualTo(PRODUCT_PATCH_ERROR);
-        assertThat(exception.getType()).isEqualTo(ExceptionType.DOMAIN);
+        assertThat(exception.getType()).isEqualTo(ExceptionType.DOMAIN_VALIDATION);
         verify(productRepository).update(any());
     }
 

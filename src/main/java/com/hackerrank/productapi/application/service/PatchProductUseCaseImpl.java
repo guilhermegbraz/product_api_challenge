@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import static com.hackerrank.productapi.application.port.in.exception.ApplicationExceptionCode.*;
 import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.PRODUCT_CREATION_ERROR;
 import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.PRODUCT_PATCH_ERROR;
 
@@ -41,18 +42,26 @@ public class PatchProductUseCaseImpl implements PatchProductUseCase {
                 .toList();
 
         if (!violations.isEmpty()) {
-            throw new ApplicationException(PRODUCT_CREATION_ERROR, violations, ExceptionType.DOMAIN);
+            throw new ApplicationException(PRODUCT_CREATION_ERROR, violations, ExceptionType.DOMAIN_VALIDATION);
         }
 
         Product existing = detailProductUseCase.detailProduct(id);
 
         try {
             Product updated = applyPatch(existing, command);
-            productRepository.update(updated);
+            boolean wasProductUpdated = productRepository.update(updated);
+
+            if (!wasProductUpdated) {
+                throw new ApplicationException(
+                        UNABLE_TO_UPDATE_PRODUCT,
+                        id,
+                        ExceptionType.RESOURCE_NOT_FOUND
+                );
+            }
 
             return updated;
         }  catch (DomainException e) {
-            throw new ApplicationException(PRODUCT_PATCH_ERROR, e.getErrors(), ExceptionType.DOMAIN);
+            throw new ApplicationException(PRODUCT_PATCH_ERROR, e.getErrors(), ExceptionType.DOMAIN_VALIDATION);
         } catch (PersistenceException e) {
             throw new ApplicationException(PRODUCT_PATCH_ERROR, List.of(e), ExceptionType.APPLICATION);
         }

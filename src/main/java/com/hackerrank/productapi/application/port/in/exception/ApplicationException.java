@@ -23,6 +23,13 @@ public class ApplicationException extends RuntimeException{
         this.type = type;
     }
 
+    public ApplicationException(String code, String value, List<? extends RuntimeException> errors, ExceptionType type) {
+        super(code);
+        this.errors = errors;
+        this.type = type;
+        this.value = value;
+    }
+
     public ApplicationException(String code, String value, ExceptionType type) {
         super(code);
         this.value = value;

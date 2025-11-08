@@ -38,7 +38,7 @@ public class CreateProductUseCaseImpl implements CreateProductUseCase {
                 .toList();
 
         if (!violations.isEmpty()) {
-            throw new ApplicationException(PRODUCT_CREATION_ERROR, violations, ExceptionType.DOMAIN);
+            throw new ApplicationException(PRODUCT_CREATION_ERROR, violations, ExceptionType.DOMAIN_VALIDATION);
         }
         try {
             Product newProduct = Product.createWithoutId(
@@ -54,7 +54,7 @@ public class CreateProductUseCaseImpl implements CreateProductUseCase {
 
             return newProductId.toString();
         } catch (DomainException e) {
-            throw new ApplicationException(e.getMessage(), e.getErrors(), ExceptionType.DOMAIN);
+            throw new ApplicationException(e.getMessage(), e.getErrors(), ExceptionType.DOMAIN_VALIDATION);
         } catch (PersistenceException e) {
             throw new ApplicationException(PERSISTENCE_ERROR, List.of(e), ExceptionType.APPLICATION);
         }

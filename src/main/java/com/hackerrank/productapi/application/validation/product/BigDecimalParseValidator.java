@@ -15,12 +15,12 @@ public class BigDecimalParseValidator implements Validator<ProductCommand> {
     public ApplicationException checkViolations(ProductCommand cmd) {
         try {
             if (cmd.isPriceRequired() && cmd.getPrice() == null)
-                return new ApplicationException(PRODUCT_PRICE_REQUIRED, ExceptionType.DOMAIN);
+                return new ApplicationException(PRODUCT_PRICE_REQUIRED, ExceptionType.DOMAIN_VALIDATION);
 
             if (cmd.getPrice() != null)
                 new BigDecimalStringConverter().fromString(cmd.getPrice());
         } catch (NumberFormatException e) {
-            return new ApplicationException(INVALID_PRICE_FORMAT, ExceptionType.DOMAIN);
+            return new ApplicationException(INVALID_PRICE_FORMAT, ExceptionType.DOMAIN_VALIDATION);
         }
 
         return null;

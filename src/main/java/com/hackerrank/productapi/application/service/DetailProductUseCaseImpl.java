@@ -1,5 +1,6 @@
 package com.hackerrank.productapi.application.service;
 
+import com.hackerrank.productapi.adapter.out.persistence.exception.PersistenceException;
 import com.hackerrank.productapi.application.port.in.exception.ApplicationException;
 import com.hackerrank.productapi.application.port.in.exception.ExceptionType;
 import com.hackerrank.productapi.application.port.in.usecase.DetailProductUseCase;
@@ -36,6 +37,8 @@ public class DetailProductUseCaseImpl implements DetailProductUseCase {
                     List.of(new DomainException(PRODUCT_INVALID_ID_FORMAT)),
                     ExceptionType.DOMAIN
             );
+        } catch (PersistenceException e) {
+            throw new ApplicationException(UNABLE_TO_SEARCH_PRODUCT, List.of(e), ExceptionType.APPLICATION);
         }
     }
 }

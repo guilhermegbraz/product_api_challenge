@@ -3,6 +3,7 @@ package com.hackerrank.productapi.application.service;
 import com.hackerrank.productapi.adapter.out.persistence.exception.PersistenceException;
 import com.hackerrank.productapi.application.port.in.exception.ExceptionType;
 import com.hackerrank.productapi.application.port.in.model.CreateProductCommand;
+import com.hackerrank.productapi.application.port.in.model.ProductCommand;
 import com.hackerrank.productapi.application.port.in.usecase.CreateProductUseCase;
 import com.hackerrank.productapi.application.port.in.exception.ApplicationException;
 import com.hackerrank.productapi.application.port.out.ProductRepository;
@@ -20,11 +21,11 @@ import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.PRO
 
 public class CreateProductUseCaseImpl implements CreateProductUseCase {
 
-    private final List<Validator<CreateProductCommand>> validators;
+    private final List<Validator<ProductCommand>> validators;
 
     private final ProductRepository productRepository;
 
-    public CreateProductUseCaseImpl(ProductRepository productRepository, List<Validator<CreateProductCommand>> validators) {
+    public CreateProductUseCaseImpl(ProductRepository productRepository, List<Validator<ProductCommand>> validators) {
         this.validators = validators;
         this.productRepository = productRepository;
     }

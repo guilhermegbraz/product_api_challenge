@@ -9,6 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.time.Instant;
+
 @RestControllerAdvice
 public class ApplicationExceptionHandler {
 
@@ -19,12 +21,12 @@ public class ApplicationExceptionHandler {
         ApiError error = ApiError.builder()
                 .status(status.value())
                 .error(ErrorCodeMessage.TITLES.get(ex.getMessage()))
-                .messages(
-                        ex.getErrors().stream()
-                                .map(e -> ErrorCodeMessage.USER_FRIENDLY_MESSAGES.get(e.getMessage()))
-                                .toList()
+                .messages(ex.getErrors().stream()
+                        .map(e -> ErrorCodeMessage.USER_FRIENDLY_MESSAGES.get(e.getMessage()))
+                        .toList()
                 )
                 .path(request.getRequestURI())
+                .timestamp(Instant.now())
                 .build();
 
         return ResponseEntity.badRequest().body(error);

@@ -7,7 +7,7 @@ import java.util.List;
 
 @Getter
 public class ApplicationException extends RuntimeException{
-    List<RuntimeException> errors = new ArrayList<>();
+    List<? extends RuntimeException> errors;
     String value;
     ExceptionType type;
 
@@ -19,13 +19,14 @@ public class ApplicationException extends RuntimeException{
 
     public ApplicationException(String code, List<? extends RuntimeException> errors, ExceptionType type) {
         super(code);
-        this.errors.addAll(errors);
+        this.errors = errors;
+        this.type = type;
     }
 
-    public ApplicationException(String code, List<? extends RuntimeException> errors, String value, ExceptionType type) {
+    public ApplicationException(String code, String value, ExceptionType type) {
         super(code);
-        this.errors.addAll(errors);
         this.value = value;
+        this.type = type;
     }
 
 }

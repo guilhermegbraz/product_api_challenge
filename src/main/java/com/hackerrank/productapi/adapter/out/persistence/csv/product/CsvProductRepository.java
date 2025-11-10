@@ -3,6 +3,7 @@ package com.hackerrank.productapi.adapter.out.persistence.csv.product;
 import com.hackerrank.productapi.adapter.out.persistence.csv.CsvRepository;
 import com.hackerrank.productapi.application.port.out.ProductRepository;
 import com.hackerrank.productapi.domain.model.Product;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 import java.util.Objects;
@@ -12,14 +13,8 @@ import java.util.stream.Collectors;
 
 public class CsvProductRepository extends CsvRepository<Product> implements ProductRepository {
 
-    private static final String DEFAULT_CSV_FILE_PATH = "csv-db/products.csv";
-
-    public CsvProductRepository() {
-        this(DEFAULT_CSV_FILE_PATH);
-    }
-
-    public CsvProductRepository(String path) {
-        super(Product.class, path);
+    public CsvProductRepository(String csvFilePath) {
+        super(Product.class, csvFilePath);
     }
 
     public UUID save(Product product) {

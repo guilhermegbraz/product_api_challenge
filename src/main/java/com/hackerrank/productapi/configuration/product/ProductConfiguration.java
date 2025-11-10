@@ -1,5 +1,6 @@
 package com.hackerrank.productapi.configuration.product;
 
+import com.hackerrank.productapi.adapter.out.persistence.csv.product.CachedProductRepository;
 import com.hackerrank.productapi.adapter.out.persistence.csv.product.CsvProductRepository;
 import com.hackerrank.productapi.application.port.in.model.ProductCommand;
 import com.hackerrank.productapi.application.port.in.usecase.*;
@@ -8,6 +9,7 @@ import com.hackerrank.productapi.application.service.*;
 import com.hackerrank.productapi.application.validation.Validator;
 import com.hackerrank.productapi.application.validation.product.BigDecimalParseValidator;
 import com.hackerrank.productapi.application.validation.product.RatingParseValidator;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,14 +18,26 @@ import java.util.List;
 @Configuration
 public class ProductConfiguration {
 
-    @Bean
-    CreateProductUseCase createProductUseCase(ProductRepository csvProductRepository, List<Validator<ProductCommand>> validators) {
-        return new CreateProductUseCaseImpl(csvProductRepository, validators);
-    }
+    @Value("${app.csv-repository.file-path}")
+    String csvFilePath;
+
+    @Value("${app.local-cache.enabled}")
+    boolean localCacheEnabled;
+
+    @Value("${app.local-cache.max-size}") int maxCacheSize;
+    @Value("${app.local-cache.ttl-seconds}") long ttlSeconds;
 
     @Bean
     ProductRepository csvProductRepository() {
-        return new CsvProductRepository();
+        if (localCacheEnabled) {
+            return new CachedProductRepository(new CsvProductRepository(csvFilePath), maxCacheSize, ttlSeconds);
+        }
+        return new CsvProductRepository(csvFilePath);
+    }
+
+    @Bean
+    CreateProductUseCase createProductUseCase(ProductRepository csvProductRepository, List<Validator<ProductCommand>> validators) {
+        return new CreateProductUseCaseImpl(csvProductRepository, validators);
     }
 
     @Bean

@@ -10,6 +10,8 @@ import com.hackerrank.productapi.application.port.in.usecase.*;
 import com.hackerrank.productapi.domain.model.Product;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -34,6 +36,14 @@ public class ProductController {
     private final DeleteProductUseCase deleteProductUseCase;
     private final CompareProductsUseCase compareProductsUseCase;
 
+    @Operation(
+            summary = "Create a new product",
+            description = "Registers a new product and returns its generated ID.",
+            responses = {
+                    @ApiResponse(responseCode = "201", description = "Product created successfully"),
+                    @ApiResponse(responseCode = "400", description = "Invalid request body", content = @Content)
+            }
+    )
     @PostMapping(consumes = "application/json")
     public ResponseEntity<Map<String, String>> createProduct(@Valid @RequestBody CreateProductCmdDto bodyCmd) {
         String productCreatedId = createProductUseCase.createProduct(bodyCmd.toProductCommand());
@@ -46,6 +56,13 @@ public class ProductController {
         return ResponseEntity.created(newProductUri).body(Map.of("id", productCreatedId));
     }
 
+    @Operation(
+            summary = "List products with pagination",
+            description = "Fetches a paginated list of products.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "List returned successfully")
+            }
+    )
     @GetMapping
     public ResponseEntity<PageResponse<ProductResponseDto>> getProducts(
             @Parameter(description = "Page number (starts from 1)") @RequestParam(defaultValue = "1") int page,
@@ -72,22 +89,47 @@ public class ProductController {
         return ResponseEntity.ok(ProductResponseDto.from(product));
     }
 
+    @Operation(
+            summary = "Update product attributes partially",
+            description = "Partially updates a product using PATCH semantics.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Product updated successfully"),
+                    @ApiResponse(responseCode = "400", description = "Invalid patch data")
+            }
+    )
     @PatchMapping(value = "/{id}")
     public ResponseEntity<ProductResponseDto> patchProduct(@PathVariable String id, @RequestBody PatchProductCmdDto bodyCmd) {
         Product updated = patchProductUseCase.patchProduct(id, bodyCmd.toProductCommand());
         return ResponseEntity.ok(ProductResponseDto.from(updated));
     }
 
-    @DeleteMapping(value = "/{id}")
+    @Operation(
+            summary = "Delete a product by ID",
+            description = "Deletes a product permanently.",
+            responses = {
+                    @ApiResponse(responseCode = "204", description = "Product deleted successfully"),
+                    @ApiResponse(responseCode = "404", description = "Product not found")
+            }
+    )
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProduct(@PathVariable String id) {
         deleteProductUseCase.deleteProduct(id);
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(
+            summary = "Compare multiple products",
+            description = "Compares two or more products by attributes and specifications.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Comparison result returned successfully",
+                            content = @Content(schema = @Schema(implementation = ProductComparisonResponse.class))),
+                    @ApiResponse(responseCode = "400", description = "Invalid product IDs or insufficient products to compare")
+            }
+    )
     @GetMapping(value = "/compare")
     public ResponseEntity<ProductComparisonResponse> compareProducts(
             @Parameter(description = "List of product IDs to compare (at least 2 required)")
-            @RequestParam(required = true) List<String> ids
+            @RequestParam() List<String> ids
     ) {
         return ResponseEntity.ok(compareProductsUseCase.compareProducts(ids));
     }

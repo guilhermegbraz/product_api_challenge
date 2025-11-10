@@ -16,6 +16,7 @@ import java.util.UUID;
 import static com.hackerrank.productapi.application.port.in.exception.ApplicationExceptionCode.PRODUCT_NOT_FOUND;
 import static com.hackerrank.productapi.application.port.in.exception.ApplicationExceptionCode.UNABLE_TO_SEARCH_PRODUCT;
 import static com.hackerrank.productapi.application.port.in.exception.ExceptionType.DOMAIN_VALIDATION;
+import static com.hackerrank.productapi.application.port.in.exception.ExceptionType.RESOURCE_NOT_FOUND;
 import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.PRODUCT_INVALID_ID_FORMAT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -64,7 +65,7 @@ class DetailProductUseCaseImplTest {
 
         // then
         assertThat(exception.getMessage()).isEqualTo(PRODUCT_NOT_FOUND);
-        assertThat(exception.getType()).isEqualTo(DOMAIN_VALIDATION);
+        assertThat(exception.getType()).isEqualTo(RESOURCE_NOT_FOUND);
 
         verify(productRepository).findById(id);
     }

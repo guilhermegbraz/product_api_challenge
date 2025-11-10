@@ -52,7 +52,7 @@ class PatchProductUseCaseImplTest {
 
         when(validators.get(0).checkViolations(command)).thenReturn(null);
         when(detailProductUseCase.detailProduct(existingProduct.getId().toString())).thenReturn(existingProduct);
-
+        when(productRepository.update(any())).thenReturn(true);
         // when
         Product result = useCase.patchProduct(existingProduct.getId().toString(), command);
 
@@ -144,6 +144,7 @@ class PatchProductUseCaseImplTest {
 
         when(validators.get(0).checkViolations(command)).thenReturn(null);
         when(detailProductUseCase.detailProduct(existingProduct.getId().toString())).thenReturn(existingProduct);
+        when(productRepository.update(any())).thenReturn(true);
 
         // when
         Product result = useCase.patchProduct(existingProduct.getId().toString(), command);

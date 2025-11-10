@@ -14,7 +14,6 @@ import java.util.UUID;
 
 import static com.hackerrank.productapi.application.port.in.exception.ApplicationExceptionCode.PRODUCT_NOT_FOUND;
 import static com.hackerrank.productapi.application.port.in.exception.ApplicationExceptionCode.UNABLE_TO_SEARCH_PRODUCT;
-import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.PRODUCT_INVALID_ID_FORMAT;
 
 public class DetailProductUseCaseImpl implements DetailProductUseCase {
 
@@ -32,14 +31,12 @@ public class DetailProductUseCaseImpl implements DetailProductUseCase {
             return productRepository.findById(productId)
                     .orElseThrow(() -> new ApplicationException(PRODUCT_NOT_FOUND, id, ExceptionType.RESOURCE_NOT_FOUND));
 
-        } catch (DomainException e) {
+        } catch (DomainException | PersistenceException e) {
             throw new ApplicationException(
                     UNABLE_TO_SEARCH_PRODUCT,
-                    List.of(new DomainException(PRODUCT_INVALID_ID_FORMAT)),
-                    ExceptionType.DOMAIN_VALIDATION
+                    List.of(e),
+                    e instanceof PersistenceException ? ExceptionType.APPLICATION : ExceptionType.DOMAIN_VALIDATION
             );
-        } catch (PersistenceException e) {
-            throw new ApplicationException(UNABLE_TO_SEARCH_PRODUCT, List.of(e), ExceptionType.APPLICATION);
         }
     }
 }

@@ -2,10 +2,7 @@ package com.hackerrank.productapi.configuration.product;
 
 import com.hackerrank.productapi.adapter.out.persistence.csv.product.CsvProductRepository;
 import com.hackerrank.productapi.application.port.in.model.ProductCommand;
-import com.hackerrank.productapi.application.port.in.usecase.CreateProductUseCase;
-import com.hackerrank.productapi.application.port.in.usecase.DeleteProductUseCase;
-import com.hackerrank.productapi.application.port.in.usecase.DetailProductUseCase;
-import com.hackerrank.productapi.application.port.in.usecase.ListProductUseCase;
+import com.hackerrank.productapi.application.port.in.usecase.*;
 import com.hackerrank.productapi.application.port.out.ProductRepository;
 import com.hackerrank.productapi.application.service.*;
 import com.hackerrank.productapi.application.validation.Validator;
@@ -55,5 +52,10 @@ public class ProductConfiguration {
     @Bean
     DeleteProductUseCase deleteProductUseCase(ProductRepository productRepository) {
         return new DeleteProductUseCaseImpl(productRepository);
+    }
+
+    @Bean
+    CompareProductsUseCase compareProductsUseCase(ProductRepository productRepository) {
+        return new CompareProductsUseCaseImpl(productRepository);
     }
 }

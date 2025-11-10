@@ -43,7 +43,7 @@ class CreateProductUseCaseImplTest {
     void shouldCreateProductSuccessfully() {
         // Arrange
         UUID expectedId = UUID.randomUUID();
-        CreateProductCommand command = (CreateProductCommand) product_001_ok().build();
+        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok().build();
 
         when(productRepository.save(any(Product.class))).thenReturn(expectedId);
 
@@ -69,7 +69,7 @@ class CreateProductUseCaseImplTest {
     @DisplayName("Should fail when product name is null - RequiredFieldsValidator")
     void shouldFailWhenNameIsNull() {
         // Arrange
-        CreateProductCommand command = (CreateProductCommand) product_001_ok()
+        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok()
                 .name(null)
                 .build();
 
@@ -87,7 +87,7 @@ class CreateProductUseCaseImplTest {
     @DisplayName("Should fail when product name is blank - RequiredFieldsValidator")
     void shouldFailWhenNameIsBlank() {
         // Arrange
-        CreateProductCommand command = (CreateProductCommand) product_001_ok()
+        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok()
                 .name(BLANK_STRING)
                 .build();
 
@@ -105,7 +105,7 @@ class CreateProductUseCaseImplTest {
     @DisplayName("Should fail when product description is null - RequiredFieldsValidator")
     void shouldFailWhenDescriptionIsNull() {
         // Arrange
-        CreateProductCommand command = (CreateProductCommand) product_001_ok()
+        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok()
                 .description(null)
                 .build();
 
@@ -123,7 +123,7 @@ class CreateProductUseCaseImplTest {
     @DisplayName("Should fail when product description is blank - RequiredFieldsValidator")
     void shouldFailWhenDescriptionIsBlank() {
         // Arrange
-        CreateProductCommand command = (CreateProductCommand) (CreateProductCommand) product_001_ok()
+        CreateProductCommand command = (CreateProductCommand) (CreateProductCommand) createProductCmdProduct_001_ok()
                 .description(BLANK_STRING)
                 .build();
 
@@ -141,7 +141,7 @@ class CreateProductUseCaseImplTest {
     @DisplayName("Should fail when product price is null - RequiredFieldsValidator")
     void shouldFailWhenPriceIsNull() {
         // Arrange
-        CreateProductCommand command = (CreateProductCommand) product_001_ok()
+        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok()
                 .price(null)
                 .build();
 
@@ -159,7 +159,7 @@ class CreateProductUseCaseImplTest {
     @DisplayName("Should fail when rating exceeds 5.0 - RatingLimitValidator")
     void shouldFailWhenRatingExceedsLimit() {
         // Arrange
-        CreateProductCommand command = (CreateProductCommand) product_001_ok()
+        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok()
                 .rating(RATING_ABOVE_LIMIT)
                 .build();
 
@@ -178,7 +178,7 @@ class CreateProductUseCaseImplTest {
     void shouldSucceedWhenRatingIsExactly5() {
         // Arrange
         UUID expectedId = UUID.randomUUID();
-        CreateProductCommand command = (CreateProductCommand) product_001_ok()
+        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok()
                 .rating(RATING_AT_LIMIT)
                 .build();
 
@@ -197,7 +197,7 @@ class CreateProductUseCaseImplTest {
     @DisplayName("Should fail when price is negative - NonNegativeValuesValidator")
     void shouldFailWhenPriceIsNegative() {
         // Arrange
-        CreateProductCommand command = (CreateProductCommand) product_001_ok()
+        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok()
                 .price(NEGATIVE_PRICE)
                 .build();
 
@@ -215,7 +215,7 @@ class CreateProductUseCaseImplTest {
     @DisplayName("Should fail when rating is negative - NonNegativeValuesValidator")
     void shouldFailWhenRatingIsNegative() {
         // Arrange
-        CreateProductCommand command = (CreateProductCommand) product_001_ok()
+        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok()
                 .rating(NEGATIVE_RATING)
                 .build();
 
@@ -234,7 +234,7 @@ class CreateProductUseCaseImplTest {
     void shouldSucceedWhenPriceIsZero() {
         // Arrange
         UUID expectedId = UUID.randomUUID();
-        CreateProductCommand command = (CreateProductCommand) product_001_ok()
+        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok()
                 .price(ZERO_PRICE)
                 .build();
 
@@ -254,7 +254,7 @@ class CreateProductUseCaseImplTest {
     void shouldSucceedWhenRatingIsZero() {
         // Arrange
         UUID expectedId = UUID.randomUUID();
-        CreateProductCommand command = (CreateProductCommand) product_001_ok()
+        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok()
                 .rating(ZERO_RATING)
                 .build();
 
@@ -273,7 +273,7 @@ class CreateProductUseCaseImplTest {
     @DisplayName("Should accumulate multiple validation errors")
     void shouldAccumulateMultipleValidationErrors() {
         // Arrange
-        CreateProductCommand command = (CreateProductCommand) product_001_ok()
+        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok()
                 .name(null)
                 .description(EMPTY_STRING)
                 .price(NEGATIVE_PRICE)
@@ -300,7 +300,7 @@ class CreateProductUseCaseImplTest {
     void shouldCreateProductWithNullOptionalFields() {
         // Arrange
         UUID expectedId = UUID.randomUUID();
-        CreateProductCommand command = (CreateProductCommand) product_001_ok()
+        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok()
                 .imageUrl(null)
                 .specifications(null)
                 .build();

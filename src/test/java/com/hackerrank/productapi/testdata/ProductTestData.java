@@ -76,7 +76,7 @@ public class ProductTestData {
         return specs;
     }
 
-    public static CreateProductCommand.CreateProductCommandBuilder product_001_ok() {
+    public static CreateProductCommand.CreateProductCommandBuilder createProductCmdProduct_001_ok() {
         return CreateProductCommand.builder()
                 .name(PRODUCT_NAME_1)
                 .description(PRODUCT_DESCRIPTION_1)

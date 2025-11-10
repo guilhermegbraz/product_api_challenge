@@ -9,10 +9,7 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.*;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.stream.Collectors;
 
@@ -81,6 +78,31 @@ public abstract class CsvRepository<T> {
                     .filter(line -> line.trim().startsWith(id))
                     .findFirst()
                     .flatMap(line -> Optional.of(deserialize(line, headers)));
+
+        } catch (IOException e) {
+            log.error("Failed to read CSV: {}", filePath, e);
+            throw new PersistenceException(ERROR_READING_CSV);
+        } finally {
+            lock.readLock().unlock();
+        }
+    }
+
+    /**
+     * Find entity by id. Method locks csv file and reads line by line looking for id match.
+     *
+     * @param ids entity id to be found
+     * @return Optional of entity
+     */
+    public List<T> findByIds(Set<String> ids) {
+        lock.readLock().lock();
+        try (BufferedReader reader = Files.newBufferedReader(filePath)) {
+            String header = reader.readLine();
+            if (header == null) return List.of();
+            String[] headers = header.split(SEPARATOR);
+            return reader.lines()
+                    .filter(line -> ids.contains(line.trim().split(SEPARATOR, 2)[0]))
+                    .map(line -> deserialize(line, headers))
+                    .toList();
 
         } catch (IOException e) {
             log.error("Failed to read CSV: {}", filePath, e);

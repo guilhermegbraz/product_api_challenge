@@ -5,8 +5,10 @@ import com.hackerrank.productapi.application.port.out.ProductRepository;
 import com.hackerrank.productapi.domain.model.Product;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class CsvProductRepository extends CsvRepository<Product> implements ProductRepository {
 
@@ -47,6 +49,11 @@ public class CsvProductRepository extends CsvRepository<Product> implements Prod
     @Override
     public boolean delete(UUID id) {
         return super.deleteById(id.toString());
+    }
+
+    @Override
+    public List<Product> findByIds(List<UUID> list) {
+        return super.findByIds(list.stream().map(Objects::toString).collect(Collectors.toSet()));
     }
 
     @Override

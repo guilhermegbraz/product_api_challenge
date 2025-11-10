@@ -13,4 +13,6 @@ public interface ProductRepository {
     Optional<Product> findById(UUID id);
     boolean update(Product updated);
     boolean delete(UUID id);
+
+    List<Product> findByIds(List<UUID> list);
 }

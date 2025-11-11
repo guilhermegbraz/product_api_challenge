@@ -3,9 +3,9 @@ package com.hackerrank.productapi.integration;
 import com.hackerrank.productapi.adapter.in.web.dto.ApiError;
 import com.hackerrank.productapi.adapter.in.web.dto.PageResponse;
 import com.hackerrank.productapi.adapter.in.web.dto.ProductResponseDto;
+import com.hackerrank.productapi.application.port.in.model.ProductComparisonResponse;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.*;
@@ -13,13 +13,12 @@ import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.test.context.TestPropertySource;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import static com.hackerrank.productapi.testdata.ProductTestData.createProductCmdProduct_001_ok;
+import static com.hackerrank.productapi.testdata.ProductTestData.createProductCmdProduct_003_ok;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -142,7 +141,7 @@ class ProductControllerIntegrationTest {
 
 
     @Test
-    @Order(4)
+    @Order(5)
     @DisplayName("Should list all created products")
     void shouldEraseAllProducts() {
         // create few products
@@ -168,6 +167,24 @@ class ProductControllerIntegrationTest {
         assertThat(response2.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response2.getBody().content()).hasSize(0);
         assertThat(response2.getBody().totalCount()).isEqualTo(0);
+    }
+
+    @Test
+    @DisplayName("Should compare products successfully")
+    void shouldCompareroductsSuccessfully() {
+        ResponseEntity<HashMap> product1 = restTemplate.postForEntity(baseUrl, createProductCmdProduct_001_ok().build(), HashMap.class);
+        ResponseEntity<HashMap> product2 = restTemplate.postForEntity(baseUrl, createProductCmdProduct_003_ok().build(), HashMap.class);
+
+        ResponseEntity<ProductComparisonResponse> response = restTemplate.getForEntity(
+                baseUrl + "/compare?ids=" + product1.getBody().get("id") + "&ids=" + product2.getBody().get("id"),
+                ProductComparisonResponse.class
+        );
+
+        assertThat(response).isNotNull();
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().comparedProducts()).hasSize(2);
+        assertThat(response.getBody().attributesComparison()).isNotNull();
+        assertThat(response.getBody().specificationsComparison()).isNotNull();
     }
 
     private HttpHeaders jsonHeaders() {

@@ -35,7 +35,7 @@ Essas variáveis permitem customizar o comportamento do repositório e do cache 
 | `LOCAL_CACHE_ENABLED` | Ativa/desativa o cache local de produtos. | `true` | `false` |
 | `LOCAL_CACHE_MAX_SIZE` | Quantidade máxima de produtos armazenados no cache. | `100` | `50` |
 | `LOCAL_CACHE_TTL_SECONDS` | Tempo de vida (em segundos) dos itens do cache. | `300` | `600` |
-| `CSV_REPOSITORY_FILE_PATH` | Caminho absoluto ou relativo do arquivo CSV usado como banco de dados. | `/db/products.csv` | `./data/products.csv` |
+| `CSV_REPOSITORY_FILE_PATH` | Caminho absolut/productso ou relativo do arquivo CSV usado como banco de dados. | `/db/products.csv` | `./data/products.csv` |
 
 ---
 
@@ -43,7 +43,7 @@ Exemplo:
 
 #### Usando o Maven:
 ```bash
-mvn spring-boot:run -Dspring-boot.run.arguments="--app.local-cache.enabled=true --app.local-cache.max-size=100 --app.local-cache.ttl-seconds=300 --app.csv-repository.file-path=./db/products.csv"
+mvn spring-boot:run -Dspring-boot.run.arguments="--app.local-cache.enabled=true --app.local-cache.max-size=100 --app.local-cache.ttl-seconds=300 --app.csv-repository.file-path=./db/api/products.csv"
 ```
 
 #### Usando o JAR diretamente:
@@ -52,11 +52,11 @@ mvn build
 ```
 
 ```bash
-java -jar target/product-api.jar \
+java -jar target/sample-1.0.0.jar \
   --app.local-cache.enabled=true \
   --app.local-cache.max-size=100 \
   --app.local-cache.ttl-seconds=300 \
-  --app.csv-repository.file-path=./db/products.csv
+  --app.csv-repository.file-path=./db/api/products.csv
 ```
 
 ### Executar testes:
@@ -70,30 +70,30 @@ mvn test
 A documentação Swagger é gerada automaticamente:
 
 - Swagger UI:
-http://localhost:8080/swagger-ui.html
+http://localhost:8080/api/swagger-ui.html
 
 - OpenAPI JSON:
-http://localhost:8080/v3/api-docs
+http://localhost:8080/api/v3/api-docs
 
 ## Endpoints Principais
 ### CRUD de Produtos
 
 | Método | Endpoint | Descrição | Parâmetros | Corpo da Requisição | Resposta | Código HTTP |
 |:-------|:----------|:-----------|:-------------|:--------------------|:----------|:-------------|
-| **POST** | `/products` | Cria um novo produto. | — | `CreateProductCmdDto` (JSON com nome, preço, descrição, rating, etc.) | `{ "id": "UUID" }` | `201 Created` |
-| **GET** | `/products` | Lista produtos com paginação. | `page` (int, default=0) <br> `size` (int, default=10) | — | `PageResponse<ProductResponseDto>` (lista paginada) | `200 OK` |
-| **GET** | `/products/{id}` | Retorna detalhes de um produto específico. | `id` (UUID) | — | `ProductResponseDto` | `200 OK` |
-| **PATCH** | `/products/{id}` | Atualiza parcialmente um produto existente. | `id` (UUID) | `PatchProductCmdDto` (campos a serem atualizados) | `ProductResponseDto` | `202 Accepted` |
-| **DELETE** | `/products/{id}` | Remove um produto pelo seu ID. | `id` (UUID) | — | — | `204 No Content` |
-| **GET** | `/products/compare` | Compara múltiplos produtos lado a lado. | `ids` (lista de UUIDs via query param, ex: `/products/compare?ids=uuid1,uuid2`) | — | `ProductComparisonResponse` (comparação de atributos e especificações) | `200 OK` |
+| **POST** | `/api/products` | Cria um novo produto. | — | `CreateProductCmdDto` (JSON com nome, preço, descrição, rating, etc.) | `{ "id": "UUID" }` | `201 Created` |
+| **GET** | `/api/products` | Lista produtos com paginação. | `page` (int, default=0) <br> `size` (int, default=10) | — | `PageResponse<ProductResponseDto>` (lista paginada) | `200 OK` |
+| **GET** | `/api/products/{id}` | Retorna detalhes de um produto específico. | `id` (UUID) | — | `ProductResponseDto` | `200 OK` |
+| **PATCH** | `/api/products/{id}` | Atualiza parcialmente um produto existente. | `id` (UUID) | `PatchProductCmdDto` (campos a serem atualizados) | `ProductResponseDto` | `202 Accepted` |
+| **DELETE** | `/api/products/{id}` | Remove um produto pelo seu ID. | `id` (UUID) | — | — | `204 No Content` |
+| **GET** | `/api/products/compare` | Compara múltiplos produtos lado a lado. | `ids` (lista de UUIDs via query param, ex: `/api/products/compare?ids=uuid1,uuid2`) | — | `ProductComparisonResponse` (comparação de atributos e especificações) | `200 OK` |
 
 ---
 
-### 🧾 Exemplo de uso do endpoint `/products/compare`
+### 🧾 Exemplo de uso do endpoint `/api/products/compare`
 
 **Requisição:**
 ```bash
-GET /products/compare?ids=5dfb12e2-7a3a-4b33-8c44-9fbd7f5c62a1,0a97b2f9-2a16-4db4-bc9d-0a3a4e7c1e0f
+GET /api/products/compare?ids=5dfb12e2-7a3a-4b33-8c44-9fbd7f5c62a1,0a97b2f9-2a16-4db4-bc9d-0a3a4e7c1e0f
 
 ## Resposta Compare products:
 ```

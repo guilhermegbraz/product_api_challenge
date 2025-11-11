@@ -43,7 +43,7 @@ class CreateProductUseCaseImplTest {
     void shouldCreateProductSuccessfully() {
         // Arrange
         UUID expectedId = UUID.randomUUID();
-        CreateProductCommand command = (CreateProductCommand) createProductCmdProduct_001_ok().build();
+        CreateProductCommand command = createProductCmdProduct_001_ok().build();
 
         when(productRepository.save(any(Product.class))).thenReturn(expectedId);
 

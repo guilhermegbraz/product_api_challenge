@@ -12,7 +12,7 @@ public class ProductTestData {
 
     // Product 001 - Valid Product
     public static final String PRODUCT_NAME_1 = "Smartphone Samsung Galaxy S23";
-    public static final String PRODUCT_DESCRIPTION_1 = "Smartphone premium with 256GB storage and 5G technology";
+    public static final String PRODUCT_DESCRIPTION_1 = "Smartphone premium with 512GB storage and 5G technology";
     public static final String PRODUCT_PRICE_1 = "4999.99";
     public static final String PRODUCT_IMAGE_URL_1 = "https://example.com/images/galaxy-s23.jpg";
     public static final String PRODUCT_RATING_1 = "4.5";
@@ -24,6 +24,15 @@ public class ProductTestData {
     public static final String PRODUCT_PRICE_2 = "129.90";
     public static final String PRODUCT_IMAGE_URL_2 = "https://example.com/images/logitech-mouse.jpg";
     public static final String PRODUCT_RATING_2 = "4.3";
+
+    // Product 003 - Valid Product
+    public static final String PRODUCT_NAME_3 = "Iphone 15";
+    public static final String PRODUCT_DESCRIPTION_3 = "Smartphone premium with 256GB storage";
+    public static final String PRODUCT_PRICE_3 = "5999.99";
+    public static final String PRODUCT_IMAGE_URL_3 = "https://example.com/images/iphone-15.jpg";
+    public static final String PRODUCT_RATING_3 = "4.8";
+    public static final Map<String, String> PRODUCT_003_SPECIFICATIONS = createDefaultSpecifications2();
+
 
     // Common test values
     public static final String NEGATIVE_PRICE = "-10.00";
@@ -62,6 +71,8 @@ public class ProductTestData {
     public static final String SPEC_VALUE_BLACK = "Black";
     public static final String SPEC_VALUE_WHITE = "White";
     public static final String SPEC_VALUE_512GB = "512GB SSD";
+    public static final String SPEC_VALUE_256GB = "256GB SSD";
+
     public static final String SPEC_VALUE_16GB = "16GB DDR4";
     public static final String SPEC_VALUE_I7 = "Intel Core i7-11800H";
     public static final String DESCRIPTION_WITH_SPECIAL_CHARS = "Description with special chars: @#$%";
@@ -76,6 +87,15 @@ public class ProductTestData {
         return specs;
     }
 
+    public static Map<String, String> createDefaultSpecifications2() {
+        Map<String, String> specs = new HashMap<>();
+        specs.put(SPEC_KEY_BRAND, SPEC_VALUE_DELL);
+        specs.put(SPEC_KEY_COLOR, SPEC_VALUE_WHITE);
+        specs.put(SPEC_KEY_STORAGE, SPEC_VALUE_256GB);
+        specs.put(SPEC_KEY_RAM, SPEC_VALUE_16GB);
+        return specs;
+    }
+
     public static CreateProductCommand.CreateProductCommandBuilder createProductCmdProduct_001_ok() {
         return CreateProductCommand.builder()
                 .name(PRODUCT_NAME_1)
@@ -84,6 +104,16 @@ public class ProductTestData {
                 .imageUrl(PRODUCT_IMAGE_URL_1)
                 .rating(PRODUCT_RATING_1)
                 .specifications(new HashMap<>(PRODUCT_001_SPECIFICATIONS));
+    }
+
+    public static CreateProductCommand.CreateProductCommandBuilder createProductCmdProduct_003_ok() {
+        return CreateProductCommand.builder()
+                .name(PRODUCT_NAME_3)
+                .description(PRODUCT_DESCRIPTION_3)
+                .price(PRODUCT_PRICE_3)
+                .imageUrl(PRODUCT_IMAGE_URL_3)
+                .rating(PRODUCT_RATING_3)
+                .specifications(new HashMap<>(PRODUCT_003_SPECIFICATIONS));
     }
 
     private ProductTestData() {

@@ -1,4 +1,4 @@
-package com.hackerrank.productapi.application.service;
+package com.hackerrank.productapi.application.service.unitytests;
 
 import com.hackerrank.productapi.adapter.out.persistence.exception.PersistenceException;
 import com.hackerrank.productapi.application.port.in.exception.ApplicationException;
@@ -7,7 +7,10 @@ import com.hackerrank.productapi.application.port.in.model.PatchProductCommand;
 import com.hackerrank.productapi.application.port.in.model.ProductCommand;
 import com.hackerrank.productapi.application.port.in.usecase.DetailProductUseCase;
 import com.hackerrank.productapi.application.port.out.ProductRepository;
+import com.hackerrank.productapi.application.service.PatchProductUseCaseImpl;
 import com.hackerrank.productapi.application.validation.Validator;
+import com.hackerrank.productapi.application.validation.product.BigDecimalParseValidator;
+import com.hackerrank.productapi.application.validation.product.RatingParseValidator;
 import com.hackerrank.productapi.domain.exception.DomainException;
 import com.hackerrank.productapi.domain.model.Product;
 import com.hackerrank.productapi.testdata.ProductTestData;
@@ -21,6 +24,8 @@ import java.util.UUID;
 
 import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.PRODUCT_CREATION_ERROR;
 import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.PRODUCT_PATCH_ERROR;
+import static com.hackerrank.productapi.testdata.ProductTestData.createProduct1WithId;
+import static com.hackerrank.productapi.testdata.ProductTestData.createProductWithSpecialCharacters;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
@@ -36,7 +41,10 @@ class PatchProductUseCaseImplTest {
     void setUp() {
         detailProductUseCase = mock(DetailProductUseCase.class);
         productRepository = mock(ProductRepository.class);
-        validators = List.of(mock(Validator.class));
+        validators = List.of(
+                new RatingParseValidator(),
+                new BigDecimalParseValidator()
+        );
         useCase = new PatchProductUseCaseImpl(detailProductUseCase, productRepository, validators);
     }
 
@@ -50,7 +58,6 @@ class PatchProductUseCaseImplTest {
                 .price("99.99")
                 .build();
 
-        when(validators.get(0).checkViolations(command)).thenReturn(null);
         when(detailProductUseCase.detailProduct(existingProduct.getId().toString())).thenReturn(existingProduct);
         when(productRepository.update(any())).thenReturn(true);
         // when
@@ -65,22 +72,41 @@ class PatchProductUseCaseImplTest {
 
     @Test
     @DisplayName("Should throw ApplicationException(PRODUCT_CREATION_ERROR) when validation fails")
-    void shouldThrowWhenValidationFails() {
+    void shouldThrowWhenDomainValidationFails() {
         // given
         PatchProductCommand command = PatchProductCommand.builder()
                 .name("Invalid Product")
+                .price("-99.99")
                 .build();
 
-        ApplicationException validationError = new ApplicationException("INVALID", ExceptionType.DOMAIN_VALIDATION);
-        when(validators.get(0).checkViolations(command)).thenReturn(validationError);
+        when(detailProductUseCase.detailProduct(anyString())).thenReturn(createProductWithSpecialCharacters());
 
-        // when / then
         ApplicationException exception = assertThrows(
                 ApplicationException.class,
                 () -> useCase.patchProduct(UUID.randomUUID().toString(), command)
         );
 
-        assertThat(exception.getMessage()).isEqualTo(PRODUCT_CREATION_ERROR);
+        assertThat(exception.getMessage()).isEqualTo(PRODUCT_PATCH_ERROR);
+        assertThat(exception.getType()).isEqualTo(ExceptionType.DOMAIN_VALIDATION);
+    }
+
+    @Test
+    @DisplayName("Should throw ApplicationException(PRODUCT_CREATION_ERROR) when validation fails")
+    void shouldThrowWhenValidationFails() {
+        // given
+        PatchProductCommand command = PatchProductCommand.builder()
+                .name("Invalid Product")
+                .price("fernando")
+                .build();
+
+        when(detailProductUseCase.detailProduct(anyString())).thenReturn(createProductWithSpecialCharacters());
+
+        ApplicationException exception = assertThrows(
+                ApplicationException.class,
+                () -> useCase.patchProduct(UUID.randomUUID().toString(), command)
+        );
+
+        assertThat(exception.getMessage()).isEqualTo(PRODUCT_PATCH_ERROR);
         assertThat(exception.getType()).isEqualTo(ExceptionType.DOMAIN_VALIDATION);
         verifyNoInteractions(detailProductUseCase, productRepository);
     }
@@ -94,7 +120,6 @@ class PatchProductUseCaseImplTest {
                 .name("InvalidName")
                 .build();
 
-        when(validators.get(0).checkViolations(command)).thenReturn(null);
         when(detailProductUseCase.detailProduct(existing.getId().toString())).thenReturn(existing);
         doThrow(new DomainException(PRODUCT_PATCH_ERROR, List.of())).when(productRepository).update(any());
 
@@ -118,7 +143,6 @@ class PatchProductUseCaseImplTest {
                 .description("Updated description")
                 .build();
 
-        when(validators.get(0).checkViolations(command)).thenReturn(null);
         when(detailProductUseCase.detailProduct(existing.getId().toString())).thenReturn(existing);
         doThrow(new PersistenceException("DB error")).when(productRepository).update(any());
 
@@ -142,7 +166,6 @@ class PatchProductUseCaseImplTest {
                 .name("New name")
                 .build(); // only 'name' is patched
 
-        when(validators.get(0).checkViolations(command)).thenReturn(null);
         when(detailProductUseCase.detailProduct(existingProduct.getId().toString())).thenReturn(existingProduct);
         when(productRepository.update(any())).thenReturn(true);
 

@@ -1,4 +1,4 @@
-package com.hackerrank.productapi.application.service;
+package com.hackerrank.productapi.application.service.unitytests;
 
 import com.hackerrank.productapi.adapter.out.persistence.exception.PersistenceException;
 import com.hackerrank.productapi.application.port.in.exception.ApplicationException;
@@ -6,6 +6,7 @@ import com.hackerrank.productapi.application.port.in.exception.ExceptionType;
 import com.hackerrank.productapi.application.port.in.model.GeneralComparison;
 import com.hackerrank.productapi.application.port.in.model.ProductComparisonResponse;
 import com.hackerrank.productapi.application.port.out.ProductRepository;
+import com.hackerrank.productapi.application.service.CompareProductsUseCaseImpl;
 import com.hackerrank.productapi.domain.exception.DomainException;
 import com.hackerrank.productapi.domain.model.Product;
 import com.hackerrank.productapi.testdata.ProductTestData;
@@ -19,7 +20,6 @@ import java.util.Map;
 import java.util.UUID;
 
 import static com.hackerrank.productapi.application.port.in.exception.ApplicationExceptionCode.UNABLE_TO_COMPARE_PRODUCTS;
-import static com.hackerrank.productapi.testdata.ProductTestData.createProductCmdProduct_001_ok;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;

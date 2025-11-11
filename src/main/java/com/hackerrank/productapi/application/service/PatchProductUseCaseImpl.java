@@ -71,7 +71,7 @@ public class PatchProductUseCaseImpl implements PatchProductUseCase {
 
         if (!violations.isEmpty()) {
             log.warn("Validation failed for patch command on product ID {}: {} violations", id, violations.size());
-            throw new ApplicationException(PRODUCT_CREATION_ERROR, violations, ExceptionType.DOMAIN_VALIDATION);
+            throw new ApplicationException(PRODUCT_PATCH_ERROR, violations, ExceptionType.DOMAIN_VALIDATION);
         }
         Product existing = detailProductUseCase.detailProduct(id);
         log.debug("Existing product retrieved for patching: {}", existing);

@@ -1,9 +1,10 @@
-package com.hackerrank.productapi.application.service;
+package com.hackerrank.productapi.application.service.unitytests;
 
 import com.hackerrank.productapi.adapter.out.persistence.exception.PersistenceException;
 import com.hackerrank.productapi.application.port.in.exception.ApplicationException;
 import com.hackerrank.productapi.application.port.in.exception.ExceptionType;
 import com.hackerrank.productapi.application.port.out.ProductRepository;
+import com.hackerrank.productapi.application.service.DeleteProductUseCaseImpl;
 import com.hackerrank.productapi.domain.exception.DomainException;
 import com.hackerrank.productapi.domain.utils.ProductUtils;
 import org.junit.jupiter.api.BeforeEach;

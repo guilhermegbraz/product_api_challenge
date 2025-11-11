@@ -1,6 +1,5 @@
 package com.hackerrank.productapi.adapter.in.web.dto;
 
-import com.hackerrank.productapi.application.port.in.model.CreateProductCommand;
 import com.hackerrank.productapi.application.port.in.model.PatchProductCommand;
 import lombok.AllArgsConstructor;
 import lombok.Data;

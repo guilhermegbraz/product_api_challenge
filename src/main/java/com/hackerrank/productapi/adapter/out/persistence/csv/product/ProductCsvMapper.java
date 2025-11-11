@@ -28,7 +28,6 @@ public class ProductCsvMapper {
         return sb.toString();
     }
 
-    // DESERIALIZER: from CSV line to Product
     public static Product deserialize(String line) {
         String[] parts = splitCsvLine(line);
         if (parts.length < 7) {

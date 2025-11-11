@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -24,6 +25,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping("/products")
 @AllArgsConstructor
@@ -47,12 +49,14 @@ public class ProductController {
     @PostMapping(consumes = "application/json")
     public ResponseEntity<Map<String, String>> createProduct(@Valid @RequestBody CreateProductCmdDto bodyCmd) {
         String productCreatedId = createProductUseCase.createProduct(bodyCmd.toProductCommand());
+        log.info("POST /products - creating product: {}", bodyCmd.getName());
         URI newProductUri = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(productCreatedId)
                 .toUri();
 
+        log.info("Product created successfully with id={}", productCreatedId);
         return ResponseEntity.created(newProductUri).body(Map.of("id", productCreatedId));
     }
 
@@ -68,9 +72,11 @@ public class ProductController {
             @Parameter(description = "Page number (starts from 1)") @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "Number of products per page") @RequestParam(defaultValue = "10") int size
     ) {
+        log.info("GET /products - paginating products: page={}, size={}", page, size);
         PaginatedResponse<Product> products = listProductUseCase.listProducts(page, size);
         PageResponse<ProductResponseDto> pageResponse = PageResponse.from(products, ProductResponseDto::from);
 
+        log.info("Products returned successfully: {}", pageResponse);
         return ResponseEntity.ok(pageResponse);
     }
 
@@ -84,8 +90,10 @@ public class ProductController {
     )
     @GetMapping(value = "/{id}")
     public ResponseEntity<ProductResponseDto> getProduct(@PathVariable String id) {
+        log.info("GET /products/{id} - fetching product: {}", id);
         Product product = detailProductUseCase.detailProduct(id);
 
+        log.info("Product returned successfully: {}", product);
         return ResponseEntity.ok(ProductResponseDto.from(product));
     }
 
@@ -100,6 +108,8 @@ public class ProductController {
     @PatchMapping(value = "/{id}")
     public ResponseEntity<ProductResponseDto> patchProduct(@PathVariable String id, @RequestBody PatchProductCmdDto bodyCmd) {
         Product updated = patchProductUseCase.patchProduct(id, bodyCmd.toProductCommand());
+        log.info("PATCH /products/{id} - updating product: {} command: {}", id, bodyCmd);
+
         return ResponseEntity.ok(ProductResponseDto.from(updated));
     }
 
@@ -113,7 +123,9 @@ public class ProductController {
     )
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProduct(@PathVariable String id) {
+        log.info("DELETE /products/{id} - deleting product: {}", id);
         deleteProductUseCase.deleteProduct(id);
+        log.info("Product deleted successfully: {}", id);
         return ResponseEntity.noContent().build();
     }
 
@@ -131,6 +143,9 @@ public class ProductController {
             @Parameter(description = "List of product IDs to compare (at least 2 required)")
             @RequestParam() List<String> ids
     ) {
-        return ResponseEntity.ok(compareProductsUseCase.compareProducts(ids));
+        log.info("GET /products/compare - comparing products: {}", ids);
+        ProductComparisonResponse response = compareProductsUseCase.compareProducts(ids);
+        log.info("Comparison result returned successfully: {}", response);
+        return ResponseEntity.ok(response);
     }
 }

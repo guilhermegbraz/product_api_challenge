@@ -7,14 +7,24 @@ import com.hackerrank.productapi.application.port.in.usecase.DeleteProductUseCas
 import com.hackerrank.productapi.application.port.out.ProductRepository;
 import com.hackerrank.productapi.domain.exception.DomainException;
 import com.hackerrank.productapi.domain.utils.ProductUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.UUID;
 
 import static com.hackerrank.productapi.application.port.in.exception.ApplicationExceptionCode.*;
-import static com.hackerrank.productapi.application.port.in.exception.ApplicationExceptionCode.UNABLE_TO_SEARCH_PRODUCT;
 import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.PRODUCT_INVALID_ID_FORMAT;
 
+@Slf4j
+/**
+ * {@code DeleteProductUseCaseImpl} handles the deletion of a {@link com.hackerrank.productapi.domain.model.Product}
+ * identified by its unique ID.
+ * <p>
+ * This class validates the provided ID format, attempts to delete the product via the repository,
+ * and handles both domain and persistence-level exceptions.
+ */
 public class DeleteProductUseCaseImpl implements DeleteProductUseCase {
 
     private final ProductRepository productRepository;
@@ -23,13 +33,29 @@ public class DeleteProductUseCaseImpl implements DeleteProductUseCase {
         this.productRepository = productRepository;
     }
 
+    /**
+     * Deletes a product by its ID.
+     * <p>
+     * Steps performed:
+     * <ul>
+     *   <li>Validates the product ID format</li>
+     *   <li>Invokes repository deletion</li>
+     *   <li>Handles domain, validation, and persistence errors</li>
+     * </ul>
+     *
+     * @param id the product ID to be deleted
+     * @throws ApplicationException if the product is not found, ID format is invalid, or a persistence error occurs
+     */
     @Override
     public void deleteProduct(String id) {
+        log.info("Starting deletion for product ID: {}", id);
+
         try {
             UUID productId = ProductUtils.parseProductId(id);
             boolean wasProductDeleted = productRepository.delete(productId);
 
             if (!wasProductDeleted) {
+                log.warn("Product deletion failed — product not found for ID: {}", id);
                 throw new ApplicationException(
                         UNABLE_TO_DELETE_PRODUCT,
                         id,
@@ -37,14 +63,20 @@ public class DeleteProductUseCaseImpl implements DeleteProductUseCase {
                         ExceptionType.RESOURCE_NOT_FOUND
                 );
             }
+
+            log.info("Product successfully deleted with ID: {}", id);
+
         } catch (DomainException e) {
+            log.error("Invalid product ID format: {}", id, e);
             throw new ApplicationException(
-                    UNABLE_TO_SEARCH_PRODUCT,
+                    UNABLE_TO_DELETE_PRODUCT,
                     List.of(new DomainException(PRODUCT_INVALID_ID_FORMAT)),
                     ExceptionType.DOMAIN_VALIDATION
             );
+
         } catch (PersistenceException e) {
-            throw new ApplicationException(UNABLE_TO_SEARCH_PRODUCT, List.of(e), ExceptionType.APPLICATION);
+            log.error("Persistence error occurred while deleting product ID: {}", id, e);
+            throw new ApplicationException(UNABLE_TO_DELETE_PRODUCT, List.of(e), ExceptionType.APPLICATION);
         }
     }
 }

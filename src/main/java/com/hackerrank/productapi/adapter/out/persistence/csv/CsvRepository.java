@@ -16,9 +16,12 @@ import java.util.stream.Collectors;
 import static com.hackerrank.productapi.adapter.out.persistence.exception.PersistenceExceptionCode.*;
 
 /**
- * Abstract generic csv repository. Operations are implemented with read/write locks.
+ * Generic abstract CSV repository that provides read and write operations for entity persistence.
+ * <p>
+ * Implements thread-safety using a {@link ReentrantReadWriteLock} for concurrent access control.
+ * Designed for small datasets where CSV-based persistence is acceptable (e.g., coding challenges, demos).
  *
- * @param <T> Entity to be stored
+ * @param <T> Type of entity to persist
  */
 @Slf4j
 public abstract class CsvRepository<T> {
@@ -37,9 +40,9 @@ public abstract class CsvRepository<T> {
     /**
      * List entity from offset to offset + limit
      *
-     * @param offset number of entities to skip
-     * @param limit quantity of entity to return
-     * @return list of entity
+     * @param offset Number of entities to skip
+     * @param limit  Maximum number of entities to return
+     * @return List of entities
      */
     public List<T> findAll(int offset, int limit) {
         lock.readLock().lock();
@@ -49,13 +52,17 @@ public abstract class CsvRepository<T> {
 
             String[] headers = header.split(SEPARATOR);
 
-            return reader.lines()
+            List<T> results = reader.lines()
                     .skip(offset)
                     .limit(limit)
                     .map(line -> deserialize(line, headers))
                     .toList();
+
+            log.debug("Read {} entities from CSV (offset={}, limit={})", results.size(), offset, limit);
+            return results;
+
         } catch (IOException e) {
-            log.error("Failed to read CSV: {}", filePath, e);
+            log.error("Failed to read CSV file '{}'", filePath, e);
             throw new PersistenceException(ERROR_READING_CSV);
         } finally {
             lock.readLock().unlock();
@@ -63,24 +70,29 @@ public abstract class CsvRepository<T> {
     }
 
     /**
-     * Find entity by id. Method locks csv file and reads line by line looking for id match.
+     * Finds an entity by its ID.
      *
-     * @param id entity id to be found
-     * @return Optional of entity
+     * @param id Entity ID
+     * @return Optional containing the entity if found, or empty otherwise
      */
     public Optional<T> findById(String id) {
         lock.readLock().lock();
         try (BufferedReader reader = Files.newBufferedReader(filePath)) {
             String header = reader.readLine();
             if (header == null) return Optional.empty();
+
             String[] headers = header.split(SEPARATOR);
-            return reader.lines()
-                    .filter(line -> line.trim().startsWith(id))
+
+            Optional<T> result = reader.lines()
+                    .filter(line -> line.startsWith(id + SEPARATOR))
                     .findFirst()
-                    .flatMap(line -> Optional.of(deserialize(line, headers)));
+                    .map(line -> deserialize(line, headers));
+
+            log.debug("Lookup by ID {} -> {}", id, result.isPresent() ? "found" : "not found");
+            return result;
 
         } catch (IOException e) {
-            log.error("Failed to read CSV: {}", filePath, e);
+            log.error("Error reading CSV file '{}'", filePath, e);
             throw new PersistenceException(ERROR_READING_CSV);
         } finally {
             lock.readLock().unlock();
@@ -88,24 +100,29 @@ public abstract class CsvRepository<T> {
     }
 
     /**
-     * Find entity by id. Method locks csv file and reads line by line looking for id match.
+     * Finds all entities matching a given set of IDs.
      *
-     * @param ids entity id to be found
-     * @return Optional of entity
+     * @param ids Set of entity IDs
+     * @return List of matching entities
      */
     public List<T> findByIds(Set<String> ids) {
         lock.readLock().lock();
         try (BufferedReader reader = Files.newBufferedReader(filePath)) {
             String header = reader.readLine();
             if (header == null) return List.of();
+
             String[] headers = header.split(SEPARATOR);
-            return reader.lines()
-                    .filter(line -> ids.contains(line.trim().split(SEPARATOR, 2)[0]))
+
+            List<T> results = reader.lines()
+                    .filter(line -> ids.contains(line.split(SEPARATOR, 2)[0]))
                     .map(line -> deserialize(line, headers))
                     .toList();
 
+            log.debug("Found {} entities for IDs {}", results.size(), ids);
+            return results;
+
         } catch (IOException e) {
-            log.error("Failed to read CSV: {}", filePath, e);
+            log.error("Failed to read CSV file '{}'", filePath, e);
             throw new PersistenceException(ERROR_READING_CSV);
         } finally {
             lock.readLock().unlock();
@@ -113,10 +130,10 @@ public abstract class CsvRepository<T> {
     }
 
     /**
-     * Lock CSV file and save new register.
+     * Persists a new entity by appending it to the CSV file.
      *
-     * @param entity entity to be saved
-     * @return persisted entity
+     * @param entity Entity to persist
+     * @return Persisted entity
      */
     public T persist(T entity) {
         lock.writeLock().lock();
@@ -124,27 +141,31 @@ public abstract class CsvRepository<T> {
             String line = serialize(entity);
             writer.write(line);
             writer.newLine();
-            log.info("Saved entity with {} in {}", entity, filePath);
+            log.info("Persisted new entity: {}", entity);
             return entity;
+
         } catch (IOException e) {
-            log.error("Failed to write entity {} on  CSV: {}", entity, filePath, e);
-            throw new RuntimeException(ERROR_WRITING_CSV, e);
+            log.error("Failed to persist entity {} to CSV '{}'", entity, filePath, e);
+            throw new PersistenceException(ERROR_WRITING_CSV);
         } finally {
             lock.writeLock().unlock();
         }
     }
 
     /**
-     * Counts the number of records in the CSV file.
+     * Counts the total number of records in the CSV file.
      *
-     * @return number of records
+     * @return Record count (excluding header)
      */
     public long countRecords() {
         lock.readLock().lock();
         try (BufferedReader reader = Files.newBufferedReader(filePath)) {
-            return reader.lines().skip(1).count();
+            long count = reader.lines().skip(1).count();
+            log.debug("Counted {} records in {}", count, filePath);
+            return count;
+
         } catch (IOException e) {
-            log.error("Failed to read CSV: {}", filePath, e);
+            log.error("Failed to count records in '{}'", filePath, e);
             throw new PersistenceException(ERROR_READING_CSV);
         } finally {
             lock.readLock().unlock();
@@ -152,33 +173,34 @@ public abstract class CsvRepository<T> {
     }
 
     /**
-     * Lock the CSV file, read all lines writes to a new file. When the entity to be updated is found,
-     * update it and write on the new file.
-     * By the end of the process, the temp file replaces the original file.
+     * Updates an existing entity in the CSV file.
      *
-     * @param id id of the entity to be updated
-     * @param updatedEntity entity to be updated
-     * @return true if the entity was updated
+     * @param id            Entity ID
+     * @param updatedEntity Updated entity data
+     * @return True if the entity was found and updated, false otherwise
      */
     public boolean update(String id, T updatedEntity) {
         lock.writeLock().lock();
         Path tempFile = filePath.resolveSibling(filePath.getFileName() + ".tmp");
-        String newLine = serialize(updatedEntity);
+
         try (BufferedReader reader = Files.newBufferedReader(filePath);
-             BufferedWriter writer = Files.newBufferedWriter(tempFile, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)
-        ) {
+             BufferedWriter writer = Files.newBufferedWriter(tempFile, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
+
             String header = reader.readLine();
             if (header == null) return false;
+
             writer.write(header);
             writer.newLine();
 
+            String newLine = serialize(updatedEntity);
             boolean updated = false;
 
             String line;
             while ((line = reader.readLine()) != null) {
-                if (line.startsWith(id)) {
+                if (line.startsWith(id + SEPARATOR)) {
                     writer.write(newLine);
                     updated = true;
+                    log.debug("Updated entity with ID {} in CSV", id);
                 } else {
                     writer.write(line);
                 }
@@ -187,11 +209,11 @@ public abstract class CsvRepository<T> {
 
             writer.flush();
             Files.move(tempFile, filePath, StandardCopyOption.REPLACE_EXISTING);
-            log.info("Updated entity with ID {} in {}", id, filePath);
-
+            if (updated) log.info("Entity with ID {} successfully updated in {}", id, filePath);
             return updated;
+
         } catch (IOException e) {
-            log.error("Failed to update entity in CSV: {}", filePath, e);
+            log.error("Failed to update entity with ID {} in '{}'", id, filePath, e);
             throw new PersistenceException(ERROR_UPDATING_CSV);
         } finally {
             tryDeleteTemp(tempFile);
@@ -200,42 +222,48 @@ public abstract class CsvRepository<T> {
     }
 
     /**
-     * Lock the CSV file, read all lines writes to a new file. When the entity to be deleted is found,
-     * it skips it and writes all other lines on the new file.
+     * Deletes an entity by its ID.
      *
-     * @param id entity id to be deleted
-     * @return true if the entity was deleted
+     * @param id Entity ID
+     * @return True if deleted successfully, false otherwise
      */
     public boolean deleteById(String id) {
         lock.writeLock().lock();
         Path tempFile = filePath.resolveSibling(filePath.getFileName() + ".tmp");
 
         try (BufferedReader reader = Files.newBufferedReader(filePath);
-             BufferedWriter writer = Files.newBufferedWriter(tempFile, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)
-        ) {
+             BufferedWriter writer = Files.newBufferedWriter(tempFile, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
+
             String header = reader.readLine();
             if (header == null) return false;
+
             writer.write(header);
             writer.newLine();
 
             boolean deleted = false;
             String line;
             while ((line = reader.readLine()) != null) {
-                if (!deleted && line.startsWith(id)) {
+                if (!deleted && line.startsWith(id + SEPARATOR)) {
                     deleted = true;
+                    log.debug("Deleting entity with ID {}", id);
                     continue;
                 }
                 writer.write(line);
                 writer.newLine();
             }
+
             writer.flush();
             Files.move(tempFile, filePath, StandardCopyOption.REPLACE_EXISTING);
-            log.info("Deleted entity with ID {} from {}", id, filePath);
+
+            if (deleted)
+                log.info("Entity with ID {} deleted from {}", id, filePath);
+            else
+                log.warn("Entity with ID {} not found for deletion", id);
 
             return deleted;
 
         } catch (IOException e) {
-            log.error("Failed to delete entity with ID {} from CSV: {}", id, filePath, e);
+            log.error("Error deleting entity with ID {} from '{}'", id, filePath, e);
             throw new PersistenceException(ERROR_UPDATING_CSV);
         } finally {
             tryDeleteTemp(tempFile);
@@ -243,6 +271,10 @@ public abstract class CsvRepository<T> {
         }
     }
 
+    /**
+     * Ensures that the CSV file exists and contains a valid header.
+     * If not, creates it based on the entity's field names.
+     */
     private void ensureFileWithHeader() {
         if (Files.exists(filePath)) return;
 
@@ -259,8 +291,11 @@ public abstract class CsvRepository<T> {
                     .collect(Collectors.joining(SEPARATOR));
 
             Files.write(filePath, Collections.singletonList(header));
+            log.info("CSV file created with header: {}", header);
+
         } catch (IOException e) {
-            throw new RuntimeException(ERROR_CREATING_CSV, e);
+            log.error("Failed to create CSV file: {}", filePath, e);
+            throw new PersistenceException(ERROR_CREATING_CSV);
         }
     }
 
@@ -274,23 +309,9 @@ public abstract class CsvRepository<T> {
         }
     }
 
-    /**
-     * Method to deserialize csv line to object.
-     *
-     * @param line csv line
-     * @param headers csv headers
-     * @return deserialized object
-     */
+    /** Converts a CSV line to an entity instance. */
     public abstract T deserialize(String line, String[] headers);
 
-    /**
-     * Method to serialize object to CSV line.
-     *
-     * @param entity entity to be serialized
-     * @return serialized object
-     */
+    /** Converts an entity instance into a CSV line. */
     public abstract String serialize(T entity);
-
-
 }
-

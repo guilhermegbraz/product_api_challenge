@@ -1,46 +1,54 @@
 package com.hackerrank.productapi.adapter.out.persistence.csv.product;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.hackerrank.productapi.application.port.out.ProductRepository;
 import com.hackerrank.productapi.domain.model.Product;
 import lombok.extern.slf4j.Slf4j;
 
-import java.time.Duration;
-import java.time.Instant;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 /**
- * Repository decorator that adds an in-memory LRU cache layer on top of the CSV repository.
+ * {@code CachedProductRepository} is a high-performance decorator over a {@link ProductRepository}
+ * that uses a Caffeine-based in-memory cache to reduce expensive lookups to the persistence layer.
+ *
+ * <p>This implementation provides automatic eviction based on size and expiration policies,
+ * leveraging Caffeine's concurrent, non-blocking architecture and adaptive eviction algorithm (W-TinyLFU).</p>
  */
 @Slf4j
 public class CachedProductRepository implements ProductRepository {
 
     private final ProductRepository delegate;
+    private final Cache<UUID, Product> cache;
 
-    private final Map<UUID, CacheEntry> cache;
-    private final int maxCacheSize;
-    private final Duration ttl;
-
+    /**
+     * Constructs a Caffeine-backed cache repository.
+     *
+     * @param delegate      The underlying persistence repository.
+     * @param maxCacheSize  Maximum number of entries to retain in memory.
+     * @param ttlSeconds    Time-to-live for each cache entry, in seconds.
+     */
     public CachedProductRepository(ProductRepository delegate, int maxCacheSize, long ttlSeconds) {
         this.delegate = delegate;
-        this.maxCacheSize = maxCacheSize;
-        this.ttl = Duration.ofSeconds(ttlSeconds);
-        this.cache = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
-            @Override
-            protected boolean removeEldestEntry(Map.Entry<UUID, CacheEntry> eldest) {
-                boolean shouldRemove = size() > CachedProductRepository.this.maxCacheSize;
-                if (shouldRemove) {
-                    log.debug("Evicting LRU product {} from cache", eldest.getKey());
-                }
-                return shouldRemove;
-            }
-        });
+
+        this.cache = Caffeine.newBuilder()
+                .maximumSize(maxCacheSize)
+                .expireAfterWrite(ttlSeconds, TimeUnit.SECONDS)
+                .recordStats()
+                .build();
+
+        log.info("Initialized CachedProductRepository with Caffeine (maxSize={}, ttl={}s)", maxCacheSize, ttlSeconds);
     }
 
     @Override
     public UUID save(Product product) {
         UUID id = delegate.save(product);
-        cache.put(id, new CacheEntry(product));
-        log.debug("Product {} saved and added to cache", id);
+        cache.put(id, product);
+        log.debug("Product {} saved and cached", id);
         return id;
     }
 
@@ -56,15 +64,15 @@ public class CachedProductRepository implements ProductRepository {
 
     @Override
     public Optional<Product> findById(UUID id) {
-        CacheEntry cached = cache.get(id);
-        if (cached != null && !cached.isExpired(ttl)) {
+        Product cached = cache.getIfPresent(id);
+        if (cached != null) {
             log.debug("Cache hit for product {}", id);
-            return Optional.of(cached.product);
+            return Optional.of(cached);
         }
 
         log.debug("Cache miss for product {}", id);
         Optional<Product> found = delegate.findById(id);
-        found.ifPresent(product -> cache.put(id, new CacheEntry(product)));
+        found.ifPresent(product -> cache.put(id, product));
         return found;
     }
 
@@ -72,7 +80,7 @@ public class CachedProductRepository implements ProductRepository {
     public boolean update(Product updated) {
         boolean success = delegate.update(updated);
         if (success) {
-            cache.put(updated.getId(), new CacheEntry(updated));
+            cache.put(updated.getId(), updated);
             log.debug("Product {} updated and refreshed in cache", updated.getId());
         }
         return success;
@@ -82,43 +90,33 @@ public class CachedProductRepository implements ProductRepository {
     public boolean delete(UUID id) {
         boolean deleted = delegate.delete(id);
         if (deleted) {
-            cache.remove(id);
-            log.debug("Product {} removed from cache after deletion", id);
+            cache.invalidate(id);
+            log.debug("Product {} deleted and invalidated from cache", id);
         }
         return deleted;
     }
 
     @Override
-    public List<Product> findByIds(List<UUID> list) {
+    public List<Product> findByIds(List<UUID> ids) {
         List<Product> results = new ArrayList<>();
-        List<UUID> missingIds = new ArrayList<>();
+        List<UUID> missing = new ArrayList<>();
 
-        for (UUID id : list) {
-            CacheEntry cached = cache.get(id);
-            if (cached != null && !cached.isExpired(ttl)) {
-                results.add(cached.product);
+        for (UUID id : ids) {
+            Product cached = cache.getIfPresent(id);
+            if (cached != null) {
+                results.add(cached);
             } else {
-                missingIds.add(id);
+                missing.add(id);
             }
         }
 
-        if (!missingIds.isEmpty()) {
-            log.debug("Fetching {} missing products from CSV", missingIds.size());
-            List<Product> fromRepo = delegate.findByIds(missingIds);
-            fromRepo.forEach(p -> cache.put(p.getId(), new CacheEntry(p)));
+        if (!missing.isEmpty()) {
+            log.debug("Cache miss for {} products, fetching from repository", missing.size());
+            List<Product> fromRepo = delegate.findByIds(missing);
+            fromRepo.forEach(p -> cache.put(p.getId(), p));
             results.addAll(fromRepo);
         }
 
         return results;
-    }
-
-    private record CacheEntry(Product product, Instant createdAt) {
-        CacheEntry(Product product) {
-            this(product, Instant.now());
-        }
-
-        boolean isExpired(Duration ttl) {
-            return Instant.now().isAfter(createdAt.plus(ttl));
-        }
     }
 }

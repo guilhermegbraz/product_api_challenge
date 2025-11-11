@@ -187,6 +187,8 @@ class ProductControllerIntegrationTest {
         assertThat(response.getBody().specificationsComparison()).isNotNull();
     }
 
+    // TODO: create test cenarios to check API error responses (invalid product creation, invalid product patch...)
+
     private HttpHeaders jsonHeaders() {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);

@@ -1,4 +1,4 @@
-package com.hackerrank.productapi.adapter.in.web.advice;
+package com.hackerrank.productapi.adapter.in.web.dto;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -10,8 +10,8 @@ import static com.hackerrank.productapi.application.port.in.exception.Applicatio
 import static com.hackerrank.productapi.domain.exception.DomainExceptionCode.*;
 
 public class ErrorCodeMessage {
-    static final Map<String, String> USER_FRIENDLY_MESSAGES;
-    static final Map<String, String> TITLES;
+    public static final Map<String, String> USER_FRIENDLY_MESSAGES;
+    public static final Map<String, String> TITLES;
 
     static {
         Map<String, String> messages = new HashMap<>();

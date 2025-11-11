@@ -87,7 +87,7 @@ class DeleteProductUseCaseImplTest {
             );
 
             // then
-            assertEquals(UNABLE_TO_SEARCH_PRODUCT, exception.getMessage());
+            assertEquals(UNABLE_TO_DELETE_PRODUCT, exception.getMessage());
             assertEquals(ExceptionType.DOMAIN_VALIDATION, exception.getType());
             assertTrue(
                     exception.getErrors().stream()
@@ -116,7 +116,7 @@ class DeleteProductUseCaseImplTest {
             );
 
             // then
-            assertEquals(UNABLE_TO_SEARCH_PRODUCT, exception.getMessage());
+            assertEquals(UNABLE_TO_DELETE_PRODUCT, exception.getMessage());
             assertEquals(ExceptionType.APPLICATION, exception.getType());
             assertTrue(
                     exception.getErrors().stream()

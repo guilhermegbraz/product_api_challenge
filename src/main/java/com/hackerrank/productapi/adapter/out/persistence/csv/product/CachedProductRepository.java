@@ -97,6 +97,13 @@ public class CachedProductRepository implements ProductRepository {
     }
 
     @Override
+    public void deleteAll() {
+        cache.cleanUp();
+        delegate.deleteAll();
+        log.info("All products deleted from cache and repository");
+    }
+
+    @Override
     public List<Product> findByIds(List<UUID> ids) {
         List<Product> results = new ArrayList<>();
         List<UUID> missing = new ArrayList<>();

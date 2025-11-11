@@ -37,6 +37,7 @@ public class ProductController {
     private final PatchProductUseCase patchProductUseCase;
     private final DeleteProductUseCase deleteProductUseCase;
     private final CompareProductsUseCase compareProductsUseCase;
+    private final DeleteAllProductsUseCase deleteAllProductUseCase;
 
     @Operation(
             summary = "Create a new product",
@@ -126,6 +127,21 @@ public class ProductController {
         log.info("DELETE /products/{id} - deleting product: {}", id);
         deleteProductUseCase.deleteProduct(id);
         log.info("Product deleted successfully: {}", id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+            summary = "Delete all products ",
+            description = "Deletes all products persisted.",
+            responses = {
+                    @ApiResponse(responseCode = "204", description = "Product deleted successfully")
+            }
+    )
+    @DeleteMapping("/erase")
+    public ResponseEntity<Void> deleteAllProduct() {
+        log.info("DELETE /products/erase - deleting all products");
+        deleteAllProductUseCase.deleteAll();
+        log.info("Products deleted successfully");
         return ResponseEntity.noContent().build();
     }
 

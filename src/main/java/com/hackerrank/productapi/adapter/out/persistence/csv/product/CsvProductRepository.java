@@ -139,6 +139,14 @@ public class CsvProductRepository extends CsvRepository<Product> implements Prod
     }
 
     /**
+     * Deletes all product records from the CSV file.
+     */
+    @Override
+    public void deleteAll() {
+        super.clean();
+    }
+
+    /**
      * Retrieves multiple products by their IDs.
      *
      * @param list the list of product UUIDs to fetch.

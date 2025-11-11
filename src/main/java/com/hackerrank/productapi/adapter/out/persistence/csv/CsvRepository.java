@@ -216,7 +216,7 @@ public abstract class CsvRepository<T> {
             log.error("Failed to update entity with ID {} in '{}'", id, filePath, e);
             throw new PersistenceException(ERROR_UPDATING_CSV);
         } finally {
-            tryDeleteTemp(tempFile);
+            tryDeleteFile(tempFile);
             lock.writeLock().unlock();
         }
     }
@@ -266,7 +266,21 @@ public abstract class CsvRepository<T> {
             log.error("Error deleting entity with ID {} from '{}'", id, filePath, e);
             throw new PersistenceException(ERROR_UPDATING_CSV);
         } finally {
-            tryDeleteTemp(tempFile);
+            tryDeleteFile(tempFile);
+            lock.writeLock().unlock();
+        }
+    }
+
+    /**
+     * Clean the file database
+     */
+    public void clean() {
+        lock.writeLock().lock();
+        try {
+            tryDeleteFile(filePath);
+            ensureFileWithHeader();
+            log.info("CSV file deleted: {}", filePath);
+        } finally {
             lock.writeLock().unlock();
         }
     }
@@ -299,7 +313,7 @@ public abstract class CsvRepository<T> {
         }
     }
 
-    private void tryDeleteTemp(Path tempFile) {
+    private void tryDeleteFile(Path tempFile) {
         try {
             if (Files.exists(tempFile)) {
                 Files.delete(tempFile);

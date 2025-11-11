@@ -72,4 +72,9 @@ public class ProductConfiguration {
     CompareProductsUseCase compareProductsUseCase(ProductRepository productRepository) {
         return new CompareProductsUseCaseImpl(productRepository);
     }
+
+    @Bean
+    DeleteAllProductsUseCase deleteAllProductsUseCase(ProductRepository productRepository) {
+        return new DeleteAllProductsUseCaseImpl(productRepository);
+    }
 }
